@@ -118,7 +118,7 @@ Aniq versiyalar `gradle/libs.versions.toml`da. 2026-12-07 holatiga:
 | Navigation | 2.10.2 | yo‘q |
 | emoji2 | 1.7.0 | yo‘q, Sprint 7 |
 
-SDK: `minSdk 26`, `compileSdk 37`, `targetSdk 36` (Google Play talabi).
+SDK: `minSdk 26`, `compileSdk 37.1`, `targetSdk 36` (Google Play talabi).
 
 ## 9. Testing strategiyasi
 

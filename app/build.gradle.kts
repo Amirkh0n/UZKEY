@@ -7,7 +7,10 @@ plugins {
 
 android {
     namespace = "uz.ozkey.app"
-    compileSdk = 37
+    // Compose 1.13 requires API 37.1 to compile; targetSdk stays independent.
+    compileSdk {
+        version = release(37) { minorApiLevel = 1 }
+    }
 
     defaultConfig {
         applicationId = "uz.ozkey.app"
