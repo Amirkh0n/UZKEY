@@ -1,0 +1,28 @@
+package uz.ozkey.core.database
+
+import androidx.room3.Database
+import androidx.room3.RoomDatabase
+
+/** User data. The read-only dictionary gets its own database in Sprint 6. */
+@Database(
+    entities = [
+        LayoutEntity::class,
+        KeyEntity::class,
+        ThemeEntity::class,
+        ProfileEntity::class,
+        SnippetEntity::class,
+        ProfileSnippetEntity::class,
+        UserWordEntity::class,
+        ClipboardItemEntity::class,
+        AppProfileRuleEntity::class,
+        TypingPreferenceEntity::class,
+        LanguageSettingEntity::class,
+    ],
+    version = 1,
+    exportSchema = true,
+)
+abstract class OzkeyDatabase : RoomDatabase() {
+    abstract fun layoutDao(): LayoutDao
+    abstract fun profileDao(): ProfileDao
+    abstract fun snippetDao(): SnippetDao
+}

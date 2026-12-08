@@ -38,8 +38,16 @@ android {
     }
 }
 
+// Checks every Hilt binding at compile time, including ones no screen injects yet.
+ksp {
+    arg("dagger.fullBindingGraphValidation", "ERROR")
+}
+
 dependencies {
     implementation(project(":core:model"))
+    implementation(project(":core:datastore"))
+    implementation(project(":core:database"))
+    implementation(project(":core:design"))
     implementation(project(":keyboard:engine"))
 
     implementation(platform(libs.compose.bom))

@@ -16,10 +16,9 @@
 
 ### Yetishmayotgan talablar
 
-- Ö Ğ Ş Ç joylashuvi (alohida qator yoki long press), C va W tugmalari, tutuq belgisi uchun Unicode belgi.
+- Ö Ğ Ş Ç tugmalarining aniq o‘rni, C va W tugmalari, tutuq belgisi uchun Unicode belgi.
 - Eski yozuvdan (oʻ, gʻ, sh, ch) yangisiga moslik: lug‘at qidiruvi va o‘tish davri.
 - Lug‘atlar manbasi, litsenziyasi va hajmi.
-- `applicationId` (hozircha `uz.ozkey.app`; Play’ga chiqqach o‘zgarmaydi).
 - Studio interfeysi tillari.
 - Accessibility (TalkBack), tezlik va xotira me’yorlari.
 - Direct Boot, backup siyosati, incognito flag.
@@ -60,18 +59,28 @@ Manbalar: https://www.gazeta.uz/oz/2026/10/21/alphabet/ , https://www.gazeta.uz/
 | `keyboard/engine/.../KeyboardEngine.kt` | engine kontrakti va holati |
 | `docs/*.md`, `README.md` | hujjatlar |
 
-### 0B (tasdiqdan keyin)
+### 0B (poydevorning ikkinchi qismi)
 
 | Fayl | Vazifasi |
 |---|---|
-| `core/common/.../DispatcherProvider.kt` | testlanadigan dispatcherlar |
-| `core/model/.../Settings.kt`, `SettingsRepository.kt` | sozlama modeli va interfeysi |
-| `core/datastore/.../SettingsDataSource.kt` | DataStore, qiymat chegaralari |
-| `core/database/.../OzkeyDatabase.kt`, `entity/*`, `dao/*` | Room 3, DATABASE.md bo‘yicha |
+| `core/model/.../KeyboardSettings.kt` | sozlama modeli va qiymat chegaralari |
+| `core/model/.../SettingsRepository.kt` | sozlamalar interfeysi |
+| `core/datastore/.../DataStoreSettingsRepository.kt` | DataStore implementatsiyasi |
+| `core/datastore/.../SettingsModule.kt` | Hilt, buzilgan faylni tiklash |
+| `core/datastore/.../DataStoreSettingsRepositoryTest.kt` | saqlash, chegaralar, noma’lum qiymat |
+| `core/database/.../Entities.kt` | 11 ta jadval |
+| `core/database/.../Daos.kt` | layout, profil, snippet DAO |
+| `core/database/.../OzkeyDatabase.kt`, `DatabaseModule.kt` | Room 3 bazasi va Hilt |
+| `core/database/.../OzkeyDatabaseTest.kt` | emulatorda cascade va qidiruv |
 | `core/database/schemas/` | eksport qilingan sxema |
 | `core/design/.../OzkeyTheme.kt` | Graphite dark/light |
-| `data/.../SettingsRepositoryImpl.kt`, `di/DataModule.kt` | repository va Hilt |
-| testlar | sozlama chegaralari, DAO, DataStore |
+
+`:core:common` va `:data` hozir ochilmadi: ularga kod hali yo‘q. `:data` Room ustidagi birinchi repository bilan qo‘shiladi.
+
+## Qabul qilingan qarorlar (2026-12-08)
+
+- `applicationId`: `uz.ozkey.app`.
+- Ö, Ğ, Ş, Ç alohida tugmalar. Keyinroq sozlamadan long press rejimi tanlanadi (`SpecialLetterPlacement`).
 
 ## 3. Roadmap
 

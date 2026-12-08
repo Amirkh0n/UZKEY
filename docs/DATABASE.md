@@ -1,4 +1,4 @@
-# Ma’lumotlar bazasi (loyiha, hali kodlanmagan)
+# Ma’lumotlar bazasi (`ozkey.db` kodlangan; `dictionary.db` Sprint 6)
 
 Ikki alohida baza:
 

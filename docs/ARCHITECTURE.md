@@ -17,7 +17,7 @@
 Qoidalar:
 
 1. `:core:model` va `:keyboard:engine` Android’ga bog‘lanmaydi.
-2. Repository interfeyslari `:core:model`da, implementatsiyalari `:data`da. UI va engine Room’ni ko‘rmaydi.
+2. Repository interfeyslari `:core:model`da; DataStore implementatsiyasi `:core:datastore`da, Room ustidagilari `:data`da. UI va engine Room’ni ko‘rmaydi.
 3. `:keyboard:*` modullari Compose’ga va `:app`ga bog‘lanmaydi.
 4. `features` modullari bir-biriga bog‘lanmaydi; umumiy narsa `core`ga tushadi.
 5. Hilt grafigi `:app`da yig‘iladi. `InputMethodService` `@AndroidEntryPoint` bo‘ladi.
@@ -29,11 +29,11 @@ Qoidalar:
 | `:app` | Studio, Setup Wizard, DI ildizi | bor |
 | `:core:model` | Domain modellar, repository interfeyslari | bor |
 | `:keyboard:engine` | Holat, action dispatch, portlar | bor (faqat kontraktlar) |
-| `:core:common` | Dispatcher va umumiy yordamchilar | Sprint 0 |
-| `:core:datastore` | Sozlamalar | Sprint 0 |
-| `:core:database` | Room entity, DAO, migratsiya | Sprint 0 |
-| `:core:design` | Material 3 mavzusi | Sprint 0 |
-| `:data` | Repository implementatsiyalari | Sprint 0 |
+| `:core:common` | Umumiy yordamchilar | kerak bo‘lganda |
+| `:core:datastore` | Sozlamalar | bor |
+| `:core:database` | Room entity, DAO, migratsiya | bor |
+| `:core:design` | Material 3 mavzusi | bor |
+| `:data` | Room ustidagi repositorylar | Sprint 3 |
 | `:keyboard:service` | `InputMethodService`, `EditorPort` | Sprint 1 |
 | `:keyboard:view` | Canvas asosidagi klaviatura, touch | Sprint 1 |
 | `:features:alphabet` | Alifbo, normalizatsiya | Sprint 1 |
@@ -113,8 +113,8 @@ Aniq versiyalar `gradle/libs.versions.toml`da. 2026-12-07 holatiga:
 | Compose BOM / activity-compose | 2026.12.00 / 1.13.0 | ha |
 | Coroutines / Serialization | 1.11.0 / 1.12.0 | ha |
 | JUnit | 4.13.2 | ha |
-| Room 3 (`androidx.room3`) | 3.0.3 | yo‘q, Sprint 0 davomida |
-| DataStore | 1.3.0 | yo‘q, Sprint 0 davomida |
+| Room 3 (`androidx.room3`) / sqlite-framework | 3.0.3 / 2.7.1 | ha |
+| DataStore | 1.3.0 | ha |
 | Navigation | 2.10.2 | yo‘q |
 | emoji2 | 1.7.0 | yo‘q, Sprint 7 |
 

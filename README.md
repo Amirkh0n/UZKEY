@@ -2,7 +2,7 @@
 
 Android uchun o‘zbek tili va dasturchilarga mo‘ljallangan klaviatura.
 
-**Holati:** Sprint 0 (poydevor). Klaviaturaning o‘zi hali yozilmagan.
+**Holati:** Sprint 0 (poydevor). Sozlamalar va ma’lumotlar bazasi tayyor; klaviaturaning o‘zi hali yozilmagan.
 
 ## Build
 
