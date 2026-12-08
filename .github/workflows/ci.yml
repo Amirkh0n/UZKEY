@@ -65,4 +65,4 @@ jobs:
           api-level: ${{ matrix.api }}
           target: ${{ matrix.target }}
           arch: x86_64
-          script: ./gradlew connectedDebugAndroidTest --stacktrace
+          script: ./gradlew connectedDebugAndroidTest --stacktrace || { grep -h -A15 '<failure' */build/outputs/androidTest-results/connected/debug/*.xml */*/build/outputs/androidTest-results/connected/debug/*.xml; exit 1; }

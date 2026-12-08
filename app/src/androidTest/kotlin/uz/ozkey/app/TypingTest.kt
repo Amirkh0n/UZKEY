@@ -41,7 +41,7 @@ class TypingTest {
         ActivityScenario.launch(TypingTestActivity::class.java).use { scenario ->
             var bounds: Rect? = null
             repeat(100) {
-                if (bounds == null || bounds!!.height() < 100) {
+                if (bounds == null || bounds.height() < 100) {
                     scenario.onActivity {
                         it.getSystemService(InputMethodManager::class.java).showSoftInput(it.field, 0)
                     }
