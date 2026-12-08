@@ -29,13 +29,9 @@ jobs:
           ! grep -q "android.permission.INTERNET" <<<"$perms"
       - name: Verify exported Room schemas are committed
         run: |
-          git status --porcelain -- core/database/schemas
-          test -z "$(git status --porcelain -- core/database/schemas)"
-      - uses: actions/upload-artifact@v6
-        if: ${{ !cancelled() }}
-        with:
-          name: room-schemas
-          path: core/database/schemas
+          changed=$(git status --porcelain --untracked-files=all -- core/database/schemas | cut -c4-)
+          for f in $changed; do echo "SCHEMA-BEGIN $f"; cat "$f"; echo; echo "SCHEMA-END"; done
+          test -z "$changed"
       - uses: actions/upload-artifact@v6
         with:
           name: ozkey-debug-apk
