@@ -19,6 +19,7 @@ import uz.ozkey.core.model.ModifierKey
 import uz.ozkey.core.model.ModifierState
 import uz.ozkey.core.model.SpecialKey
 import uz.ozkey.keyboard.engine.KeyboardState
+import uz.ozkey.keyboard.engine.fnKey
 
 /** Draws the whole keyboard on one canvas. TalkBack support is not implemented yet. */
 @SuppressLint("ViewConstructor")
@@ -118,12 +119,16 @@ class KeyboardView(
                 dark -> 0xFFE3E5E8.toInt()
                 else -> 0xFF191C1E.toInt()
             }
-            paint.textSize = (if (label.length > 1) 13 else 20) * resources.displayMetrics.scaledDensityCompat()
+            paint.textSize = (if (label.length > 1) 12 else 20) * resources.displayMetrics.scaledDensityCompat()
             canvas.drawText(label, b.centerX(), b.centerY() - (paint.ascent() + paint.descent()) / 2, paint)
         }
     }
 
     private fun label(key: KeyConfig): String {
+        val special = (key.action as? KeyAction.SendKey)?.key
+        if (special != null && state.isActive(ModifierKey.FN)) {
+            fnKey(special)?.let { return FN_LABELS.getValue(it) }
+        }
         val upper = state.isActive(ModifierKey.SHIFT) && key.action is KeyAction.CommitText && key.label.length == 1
         return if (upper) key.label.uppercase(Locale.ROOT) else key.label
     }
@@ -156,7 +161,9 @@ class KeyboardView(
         val repeats = action == KeyAction.Backspace ||
             action is KeyAction.SendKey && action.key != SpecialKey.TAB && action.key != SpecialKey.ESCAPE
         val long = touch.cell.key.longPressAction
-        if (!repeats && long == null) return
+        // A one-shot modifier applies to a single press, so such a key must not auto-repeat.
+        val oneShot = state.modifiers.values.any { it == ModifierState.LATCHED }
+        if (repeats && oneShot || !repeats && long == null) return
         val timer = object : Runnable {
             override fun run() {
                 touch.consumed = true
@@ -197,6 +204,14 @@ class KeyboardView(
         const val TOOLBAR_DP = 40
         private const val LONG_PRESS_MS = 400L
         private const val REPEAT_MS = 60L
+        private val FN_LABELS = mapOf(
+            SpecialKey.HOME to "HOME",
+            SpecialKey.END to "END",
+            SpecialKey.PAGE_UP to "PGUP",
+            SpecialKey.PAGE_DOWN to "PGDN",
+            SpecialKey.INSERT to "INS",
+            SpecialKey.FORWARD_DELETE to "DEL",
+        )
         private val SPECIAL_LETTERS = setOf("ö", "ğ", "ş", "ç")
     }
 }

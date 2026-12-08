@@ -2,7 +2,7 @@
 
 Android uchun o‘zbek tili va dasturchilarga mo‘ljallangan klaviatura.
 
-**Holati:** Sprint 1: asosiy klaviatura ishlaydi.
+**Holati:** Sprint 2: klaviatura va developer tugmalari.
 
 ## Build
 

@@ -68,7 +68,8 @@ class TypingTest {
                 SystemClock.sleep(250)
             }
             fun letters(index: Int, x: Float) = tap(x, top + toolbar + row * (index + 0.5f))
-            fun toolbarKey(index: Int) = tap((index + 0.5f) / 7, top + toolbar / 2)
+            // ESC TAB CTRL ALT FN LEFT UP DOWN RIGHT
+            fun toolbarKey(index: Int) = tap((index + 0.5f) / 9, top + toolbar / 2)
             fun text(): String {
                 var value = ""
                 SystemClock.sleep(500)
@@ -87,6 +88,19 @@ class TypingTest {
             letters(1, 0.5f / 11) // a: select all
             letters(2, 3.0f / 11) // x replaces the selection
             assertEquals("x", text())
+
+            letters(0, 0.5f / 11) // q -> "xq"
+            toolbarKey(4) // FN
+            toolbarKey(5) // HOME
+            letters(0, 1.5f / 11) // w -> "wxq"
+            assertEquals("wxq", text())
+
+            toolbarKey(4) // FN
+            toolbarKey(8) // END
+            letters(2, 0.75f / 11) // shift
+            toolbarKey(5) // SHIFT+LEFT selects "q"
+            letters(0, 2.5f / 11) // e replaces it
+            assertEquals("wxe", text())
         }
         shell("ime reset")
     }

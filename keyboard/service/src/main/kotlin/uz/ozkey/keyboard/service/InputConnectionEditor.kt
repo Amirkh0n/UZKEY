@@ -21,7 +21,7 @@ class InputConnectionEditor(
 
     override fun deleteBeforeCursor(): Boolean {
         val target = connection() ?: return false
-        if (raw) return press(KeyEvent.KEYCODE_DEL, 0)
+        if (raw) return press(KeyEvent.KEYCODE_DEL, emptySet())
         return if (target.getSelectedText(0).isNullOrEmpty()) {
             target.deleteSurroundingTextInCodePoints(1, 0)
         } else {
@@ -31,7 +31,7 @@ class InputConnectionEditor(
 
     override fun sendKey(key: SpecialKey, modifiers: Set<ModifierKey>): Boolean {
         if (key == SpecialKey.TAB && modifiers.isEmpty() && !raw) return commitText("\t")
-        return press(keyCode(key), metaState(modifiers))
+        return press(keyCode(key), modifiers)
     }
 
     override fun sendShortcut(char: Char, modifiers: Set<ModifierKey>): Boolean {
@@ -51,7 +51,7 @@ class InputConnectionEditor(
             in '0'..'9' -> KeyEvent.KEYCODE_0 + (char - '0')
             else -> KeyEvent.KEYCODE_SPACE
         }
-        return press(code, metaState(modifiers))
+        return press(code, modifiers)
     }
 
     override fun nextField() = connection()?.performEditorAction(EditorInfo.IME_ACTION_NEXT) == true
@@ -63,28 +63,44 @@ class InputConnectionEditor(
         return if (useAction) {
             connection()?.performEditorAction(action) == true
         } else {
-            press(KeyEvent.KEYCODE_ENTER, 0)
+            press(KeyEvent.KEYCODE_ENTER, emptySet())
         }
     }
 
-    private fun press(code: Int, meta: Int): Boolean {
+    /**
+     * Presses the modifier keys around the key, as a hardware keyboard does. Some widgets
+     * (shift-selection) and terminals look at those events and not only at the meta state.
+     */
+    private fun press(code: Int, modifiers: Set<ModifierKey>): Boolean {
         val target = connection() ?: return false
         val time = SystemClock.uptimeMillis()
-        fun event(action: Int) = KeyEvent(
-            time, time, action, code, 0, meta, KeyCharacterMap.VIRTUAL_KEYBOARD, 0,
-            KeyEvent.FLAG_SOFT_KEYBOARD or KeyEvent.FLAG_KEEP_TOUCH_MODE,
+        var meta = 0
+        fun send(action: Int, keyCode: Int) = target.sendKeyEvent(
+            KeyEvent(
+                time, SystemClock.uptimeMillis(), action, keyCode, 0, meta,
+                KeyCharacterMap.VIRTUAL_KEYBOARD, 0,
+                KeyEvent.FLAG_SOFT_KEYBOARD or KeyEvent.FLAG_KEEP_TOUCH_MODE,
+            ),
         )
-        return target.sendKeyEvent(event(KeyEvent.ACTION_DOWN)) and
-            target.sendKeyEvent(event(KeyEvent.ACTION_UP))
+        for (modifier in modifiers) {
+            val (keyCode, flags) = modifierKey(modifier)
+            meta = meta or flags
+            send(KeyEvent.ACTION_DOWN, keyCode)
+        }
+        val delivered = send(KeyEvent.ACTION_DOWN, code) and send(KeyEvent.ACTION_UP, code)
+        for (modifier in modifiers.reversed()) {
+            val (keyCode, flags) = modifierKey(modifier)
+            meta = meta and flags.inv()
+            send(KeyEvent.ACTION_UP, keyCode)
+        }
+        return delivered
     }
 
-    private fun metaState(modifiers: Set<ModifierKey>) = modifiers.fold(0) { meta, key ->
-        meta or when (key) {
-            ModifierKey.CTRL -> KeyEvent.META_CTRL_ON or KeyEvent.META_CTRL_LEFT_ON
-            ModifierKey.ALT -> KeyEvent.META_ALT_ON or KeyEvent.META_ALT_LEFT_ON
-            ModifierKey.SHIFT -> KeyEvent.META_SHIFT_ON or KeyEvent.META_SHIFT_LEFT_ON
-            ModifierKey.FN -> KeyEvent.META_FUNCTION_ON
-        }
+    private fun modifierKey(key: ModifierKey): Pair<Int, Int> = when (key) {
+        ModifierKey.CTRL -> KeyEvent.KEYCODE_CTRL_LEFT to (KeyEvent.META_CTRL_ON or KeyEvent.META_CTRL_LEFT_ON)
+        ModifierKey.ALT -> KeyEvent.KEYCODE_ALT_LEFT to (KeyEvent.META_ALT_ON or KeyEvent.META_ALT_LEFT_ON)
+        ModifierKey.SHIFT -> KeyEvent.KEYCODE_SHIFT_LEFT to (KeyEvent.META_SHIFT_ON or KeyEvent.META_SHIFT_LEFT_ON)
+        ModifierKey.FN -> KeyEvent.KEYCODE_FUNCTION to KeyEvent.META_FUNCTION_ON
     }
 
     private fun keyCode(key: SpecialKey) = when (key) {

@@ -5,4 +5,8 @@
     <string name="select_keyboard">2. ÖZKEY’ni tanlash</string>
     <string name="developer_row">TAB / CTRL qatori</string>
     <string name="try_here">Shu yerda sinab ko‘ring</string>
+    <string name="tab_mode">TAB rejimi</string>
+    <string name="tab_literal">Tab</string>
+    <string name="tab_indent">Bo‘sh joy</string>
+    <string name="tab_next">Keyingi maydon</string>
 </resources>

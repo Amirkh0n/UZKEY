@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
@@ -39,6 +40,7 @@ import kotlinx.coroutines.launch
 import uz.ozkey.core.design.OzkeyTheme
 import uz.ozkey.core.model.KeyboardSettings
 import uz.ozkey.core.model.SettingsRepository
+import uz.ozkey.core.model.TabMode
 
 /** Setup screen: enable the keyboard, select it, try it. */
 @AndroidEntryPoint
@@ -73,6 +75,16 @@ class MainActivity : ComponentActivity() {
                                 onCheckedChange = { on -> scope.launch { repository.update { it.copy(developerMode = on) } } },
                             )
                         }
+                        Text(stringResource(R.string.tab_mode))
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            TabMode.entries.forEach { mode ->
+                                FilterChip(
+                                    selected = settings.tabMode == mode,
+                                    onClick = { scope.launch { repository.update { it.copy(tabMode = mode) } } },
+                                    label = { Text(stringResource(tabModeLabel(mode))) },
+                                )
+                            }
+                        }
                         OutlinedTextField(
                             value = text,
                             onValueChange = { text = it },
@@ -85,4 +97,10 @@ class MainActivity : ComponentActivity() {
             }
         }
     }
+}
+
+private fun tabModeLabel(mode: TabMode) = when (mode) {
+    TabMode.LITERAL -> R.string.tab_literal
+    TabMode.INDENT -> R.string.tab_indent
+    TabMode.NEXT_FIELD -> R.string.tab_next
 }

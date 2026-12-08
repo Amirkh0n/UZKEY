@@ -4,7 +4,7 @@ Sprint tartibi: kod → test → CI → hisobot → egasining tasdig‘i.
 
 - [x] 0 poydevor
 - [x] 1 IME: QWERTY+ÖĞŞÇ, Shift/Caps, 123/belgilar, ESC/TAB/CTRL/strelkalar, setup ekrani (0.1.0) — A13 sinovi kutilmoqda
-- [ ] 2 ALT, FN, HOME/END/PgUp/PgDn, SHIFT+strelka
+- [x] 2 ALT, FN (←HOME →END ↑PgUp ↓PgDn ESC=INS TAB=DEL), SHIFT+strelka, TAB rejimi (0.2.0)
 - [ ] 3 layout editor (+`:data`)
 - [ ] 4 mavzu, o‘lcham, kenglik
 - [ ] 5 profil, snippet, auto pairing, clipboard

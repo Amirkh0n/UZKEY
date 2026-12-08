@@ -65,4 +65,19 @@ class DefaultKeyboardEngineTest {
         type("a")
         assertEquals(listOf("text:a"), log)
     }
+
+    @Test
+    fun `fn remaps once and is not sent to the app`() {
+        val left = KeyAction.SendKey(SpecialKey.LEFT)
+        tap(ModifierKey.FN); engine.dispatch(left); engine.dispatch(left)
+        tap(ModifierKey.FN); engine.dispatch(KeyAction.Backspace)
+        assertEquals(listOf("key:HOME[]", "key:LEFT[]", "key:FORWARD_DELETE[]"), log)
+    }
+
+    @Test
+    fun `locked shift stays for repeated selection`() {
+        engine.dispatch(KeyAction.LockModifier(ModifierKey.SHIFT))
+        repeat(2) { engine.dispatch(KeyAction.SendKey(SpecialKey.LEFT)) }
+        assertEquals(listOf("key:LEFT[SHIFT]", "key:LEFT[SHIFT]"), log)
+    }
 }

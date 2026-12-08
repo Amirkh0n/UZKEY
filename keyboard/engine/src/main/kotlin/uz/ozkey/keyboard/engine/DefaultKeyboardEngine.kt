@@ -34,13 +34,19 @@ class DefaultKeyboardEngine(private val clock: () -> Long) : KeyboardEngine {
     override fun dispatch(action: KeyAction) {
         if (action is KeyAction.ToggleModifier) return toggle(action.modifier)
         lastTap = null
+        if (action is KeyAction.LockModifier) {
+            setModifier(action.modifier, ModifierState.LOCKED)
+            return
+        }
         if (action is KeyAction.SwitchLayer) {
             mutableState.update { it.copy(layer = action.layer) }
             return
         }
         val target = editor ?: return
         val current = state.value
-        val modifiers = current.modifiers.keys
+        // FN only remaps keys inside the keyboard; it is never sent to the app.
+        val fn = current.isActive(ModifierKey.FN)
+        val modifiers = current.modifiers.keys - ModifierKey.FN
         val chord = modifiers.any { it == ModifierKey.CTRL || it == ModifierKey.ALT }
         when (action) {
             is KeyAction.CommitText -> if (chord) {
@@ -53,14 +59,16 @@ class DefaultKeyboardEngine(private val clock: () -> Long) : KeyboardEngine {
                 val shift = current.isActive(ModifierKey.SHIFT)
                 target.commitText(if (shift) action.text.uppercase(Locale.ROOT) else action.text)
             }
-            is KeyAction.SendKey -> sendKey(target, action.key, modifiers)
-            KeyAction.Backspace -> if (chord) {
+            is KeyAction.SendKey -> sendKey(target, fnKey(action.key)?.takeIf { fn } ?: action.key, modifiers)
+            KeyAction.Backspace -> if (fn) {
+                target.sendKey(SpecialKey.FORWARD_DELETE, modifiers)
+            } else if (chord) {
                 target.sendKey(SpecialKey.BACKSPACE, modifiers)
             } else {
                 target.deleteBeforeCursor()
             }
             KeyAction.Enter -> target.performEnter()
-            is KeyAction.ToggleModifier, is KeyAction.SwitchLayer -> Unit
+            is KeyAction.ToggleModifier, is KeyAction.LockModifier, is KeyAction.SwitchLayer -> Unit
         }
         releaseLatched()
     }
@@ -87,11 +95,13 @@ class DefaultKeyboardEngine(private val clock: () -> Long) : KeyboardEngine {
             ModifierState.LATCHED -> if (doubleTap) ModifierState.LOCKED else ModifierState.INACTIVE
             else -> ModifierState.INACTIVE
         }
-        mutableState.update {
-            it.copy(
-                modifiers = if (next == ModifierState.INACTIVE) it.modifiers - key else it.modifiers + (key to next),
-            )
-        }
+        setModifier(key, next)
+    }
+
+    private fun setModifier(key: ModifierKey, value: ModifierState) = mutableState.update {
+        it.copy(
+            modifiers = if (value == ModifierState.INACTIVE) it.modifiers - key else it.modifiers + (key to value),
+        )
     }
 
     private fun releaseLatched() = mutableState.update { s ->

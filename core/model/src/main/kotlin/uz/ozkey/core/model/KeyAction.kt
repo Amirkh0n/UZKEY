@@ -23,6 +23,10 @@ sealed interface KeyAction {
     data class ToggleModifier(val modifier: ModifierKey) : KeyAction
 
     @Serializable
+    @SerialName("lock")
+    data class LockModifier(val modifier: ModifierKey) : KeyAction
+
+    @Serializable
     @SerialName("layer")
     data class SwitchLayer(val layer: LayerId) : KeyAction
 
