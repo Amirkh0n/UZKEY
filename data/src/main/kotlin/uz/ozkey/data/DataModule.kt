@@ -1,0 +1,31 @@
+package uz.ozkey.data
+
+import android.content.Context
+import dagger.Module
+import dagger.Provides
+import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
+import dagger.hilt.components.SingletonComponent
+import javax.inject.Singleton
+import kotlinx.serialization.json.Json
+import uz.ozkey.core.database.OzkeyDatabase
+import uz.ozkey.core.model.KeyboardLayout
+import uz.ozkey.core.model.LayoutRepository
+
+@Module
+@InstallIn(SingletonComponent::class)
+object DataModule {
+
+    @Provides
+    @Singleton
+    fun provideLayoutRepository(
+        @ApplicationContext context: Context,
+        database: OzkeyDatabase,
+    ): LayoutRepository {
+        val builtin = listOf("letters", "numbers", "symbols", "developer")
+            .map { name -> context.assets.open("layouts/$name.json").bufferedReader().use { it.readText() } }
+            .map { Json.decodeFromString<KeyboardLayout>(it) }
+            .associateBy { it.layer }
+        return RoomLayoutRepository(database.layoutDao(), builtin)
+    }
+}

@@ -13,7 +13,7 @@ Belgilar: PK — asosiy kalit, FK — bog‘lanish, UQ — unikal.
 |---|---|
 | `keyboard_profiles` | id PK, name UQ, kind, layout_id FK, theme_id FK?, autocorrect_policy, auto_pairing, is_builtin |
 | `keyboard_layouts` | id PK, name, language_tag, layer, schema_version, is_builtin |
-| `key_configurations` | id PK, layout_id FK (cascade), row_index, position, label, action_json, long_press_json?, width_weight, enabled; UQ(layout_id,row_index,position) |
+| `key_configurations` | id PK, layout_id FK (cascade), row_index, position, label, action_json, long_press_json?, width_weight, enabled, row_height (v2); UQ(layout_id,row_index,position) |
 | `themes` | id PK, name UQ, is_builtin, colors_json, corner_radius, key_spacing, font_family |
 | `snippets` | id PK, title, content, language, category, trigger?, favorite, updated_at; index(trigger), index(language) |
 | `profile_snippets` | profile_id FK, snippet_id FK; PK(ikkalasi) |

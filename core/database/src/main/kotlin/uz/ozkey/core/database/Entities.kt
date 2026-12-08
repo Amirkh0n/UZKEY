@@ -42,6 +42,7 @@ data class KeyEntity(
     @ColumnInfo(name = "long_press_json") val longPressJson: String? = null,
     @ColumnInfo(name = "width_weight") val widthWeight: Float = 1f,
     val enabled: Boolean = true,
+    @ColumnInfo(name = "row_height", defaultValue = "1.0") val rowHeight: Float = 1f,
 )
 
 @Entity(tableName = "themes", indices = [Index(value = ["name"], unique = true)])

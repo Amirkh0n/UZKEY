@@ -14,7 +14,7 @@ data class KeyConfig(
 )
 
 @Serializable
-data class KeyRow(val keys: List<KeyConfig>)
+data class KeyRow(val keys: List<KeyConfig>, val heightWeight: Float = 1f)
 
 @Serializable
 data class KeyboardLayout(

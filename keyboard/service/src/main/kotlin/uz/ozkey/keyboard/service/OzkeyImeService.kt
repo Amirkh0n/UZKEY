@@ -13,10 +13,10 @@ import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
-import kotlinx.serialization.json.Json
 import uz.ozkey.core.model.KeyboardLayout
 import uz.ozkey.core.model.KeyboardSettings
 import uz.ozkey.core.model.LayerId
+import uz.ozkey.core.model.LayoutRepository
 import uz.ozkey.core.model.SettingsRepository
 import uz.ozkey.keyboard.engine.DefaultKeyboardEngine
 import uz.ozkey.keyboard.engine.TypingConfig
@@ -25,27 +25,23 @@ import uz.ozkey.keyboard.engine.TypingConfig
 class OzkeyImeService : InputMethodService() {
 
     @Inject lateinit var repository: SettingsRepository
+    @Inject lateinit var layoutRepository: LayoutRepository
 
     private val scope = MainScope()
     private val engine = DefaultKeyboardEngine(SystemClock::uptimeMillis)
     private var view: KeyboardView? = null
     private var settings = KeyboardSettings()
-
-    private val layouts: Map<LayerId, KeyboardLayout> by lazy {
-        listOf("letters", "numbers", "symbols", "developer")
-            .map { name -> assets.open("layouts/$name.json").bufferedReader().use { it.readText() } }
-            .map { Json.decodeFromString<KeyboardLayout>(it) }
-            .associateBy { it.layer }
-    }
+    private var layouts: Map<LayerId, KeyboardLayout>? = null
 
     override fun onCreate() {
         super.onCreate()
         repository.settings.onEach { settings = it; applySettings() }.launchIn(scope)
+        layoutRepository.layouts.onEach { layouts = it; view?.layouts = it }.launchIn(scope)
         engine.state.onEach { view?.state = it }.launchIn(scope)
     }
 
     override fun onCreateInputView(): View =
-        KeyboardView(this, layouts, engine::dispatch, ::feedback).also {
+        KeyboardView(this, layouts ?: layoutRepository.builtin, engine::dispatch, ::feedback).also {
             view = it
             it.state = engine.state.value
             applySettings()

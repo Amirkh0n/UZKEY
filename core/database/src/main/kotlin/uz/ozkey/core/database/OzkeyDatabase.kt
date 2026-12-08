@@ -1,5 +1,6 @@
 package uz.ozkey.core.database
 
+import androidx.room3.AutoMigration
 import androidx.room3.Database
 import androidx.room3.RoomDatabase
 
@@ -18,7 +19,8 @@ import androidx.room3.RoomDatabase
         TypingPreferenceEntity::class,
         LanguageSettingEntity::class,
     ],
-    version = 1,
+    version = 2,
+    autoMigrations = [AutoMigration(from = 1, to = 2)],
     exportSchema = true,
 )
 abstract class OzkeyDatabase : RoomDatabase() {

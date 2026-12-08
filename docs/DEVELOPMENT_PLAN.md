@@ -5,7 +5,7 @@ Sprint tartibi: kod → test → CI → hisobot → egasining tasdig‘i.
 - [x] 0 poydevor
 - [x] 1 IME: QWERTY+ÖĞŞÇ, Shift/Caps, 123/belgilar, ESC/TAB/CTRL/strelkalar, setup ekrani (0.1.0) — A13 sinovi kutilmoqda
 - [x] 2 ALT, FN (←HOME →END ↑PgUp ↓PgDn ESC=INS TAB=DEL), SHIFT+strelka, TAB rejimi (0.2.0)
-- [ ] 3 layout editor (+`:data`)
+- [x] 3 layout editor, import/export, `:data`, DB v2 (0.3.0). Qator qo‘shish UI’da yo‘q
 - [ ] 4 mavzu, o‘lcham, kenglik
 - [ ] 5 profil, snippet, auto pairing, clipboard
 - [ ] 6 lug‘at, suggestion, autocorrect (`dictionary.db`)

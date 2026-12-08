@@ -3,6 +3,7 @@ package uz.ozkey.core.database
 import androidx.room3.Dao
 import androidx.room3.Insert
 import androidx.room3.Query
+import androidx.room3.Transaction
 import androidx.room3.Upsert
 import kotlinx.coroutines.flow.Flow
 
@@ -21,6 +22,23 @@ interface LayoutDao {
 
     @Query("DELETE FROM keyboard_layouts WHERE id = :id")
     suspend fun deleteLayout(id: Long)
+
+    @Query("SELECT * FROM keyboard_layouts WHERE is_builtin = 0")
+    fun observeCustomLayouts(): Flow<List<LayoutEntity>>
+
+    @Query("SELECT * FROM key_configurations ORDER BY layout_id, row_index, position")
+    fun observeKeys(): Flow<List<KeyEntity>>
+
+    @Query("DELETE FROM keyboard_layouts WHERE layer = :layer AND is_builtin = 0")
+    suspend fun deleteLayer(layer: String)
+
+    /** Keeps one custom layout per layer. */
+    @Transaction
+    suspend fun replaceLayer(layout: LayoutEntity, keys: List<KeyEntity>) {
+        deleteLayer(layout.layer)
+        val id = insertLayout(layout)
+        insertKeys(keys.map { it.copy(layoutId = id) })
+    }
 }
 
 @Dao

@@ -2,7 +2,7 @@
 
 Android uchun o‘zbek tili va dasturchilarga mo‘ljallangan klaviatura.
 
-**Holati:** Sprint 2: klaviatura va developer tugmalari.
+**Holati:** Sprint 3: klaviatura, developer tugmalari, layout muharriri.
 
 ## Build
 

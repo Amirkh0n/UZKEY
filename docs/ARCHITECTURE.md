@@ -33,8 +33,8 @@ Qoidalar:
 | `:core:datastore` | Sozlamalar | bor |
 | `:core:database` | Room entity, DAO, migratsiya | bor |
 | `:core:design` | Material 3 mavzusi | bor |
-| `:data` | Room ustidagi repositorylar | Sprint 3 |
-| `:keyboard:service` | IME, `EditorPort`, Canvas view, layout JSON | bor |
+| `:data` | LayoutRepository, standart layoutlar | bor |
+| `:keyboard:service` | IME, `EditorPort`, Canvas view | bor |
 | `:features:alphabet` | Alifbo, normalizatsiya | Sprint 1 |
 | `:features:developer`, `snippets`, `clipboard`, `profiles` | — | Sprint 2–5 |
 | `:features:themes` | — | Sprint 4 |

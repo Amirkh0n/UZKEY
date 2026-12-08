@@ -9,4 +9,20 @@
     <string name="tab_literal">Tab</string>
     <string name="tab_indent">Bo‘sh joy</string>
     <string name="tab_next">Keyingi maydon</string>
+    <string name="layout_editor">Layout muharriri</string>
+    <string name="save">Saqlash</string>
+    <string name="reset">Standart</string>
+    <string name="import_file">Import</string>
+    <string name="export_file">Export</string>
+    <string name="add_key">+ tugma</string>
+    <string name="delete_key">O‘chirish</string>
+    <string name="label">Yozuv</string>
+    <string name="text_value">Kiritiladigan matn</string>
+    <string name="long_press_text">Uzoq bosishda matn</string>
+    <string name="width">Kenglik</string>
+    <string name="row_height">Qator balandligi</string>
+    <string name="enabled">Yoqilgan</string>
+    <string name="editor_hint">Tugmani bosib tahrirlang. Uzoq bosib, boshqa tugma ustiga suring.</string>
+    <string name="saved">Saqlandi</string>
+    <string name="error">Xato: %1$s</string>
 </resources>

@@ -25,7 +25,7 @@ import uz.ozkey.keyboard.engine.fnKey
 @SuppressLint("ViewConstructor")
 class KeyboardView(
     context: Context,
-    private val layouts: Map<LayerId, KeyboardLayout>,
+    initialLayouts: Map<LayerId, KeyboardLayout>,
     private val onKey: (KeyAction) -> Unit,
     private val onPress: (View) -> Unit,
 ) : View(context) {
@@ -52,6 +52,9 @@ class KeyboardView(
             }
             invalidate()
         }
+
+    var layouts = initialLayouts
+        set(value) { field = value; cancelTouches(); layoutCells(); invalidate() }
 
     var rowsHeightDp = 220
         set(value) { field = value; requestLayout() }
@@ -91,9 +94,13 @@ class KeyboardView(
         val toolbar = toolbarHeight()
         if (toolbar > 0) layouts[LayerId.DEVELOPER]?.rows?.firstOrNull()?.let { addRow(it.keys, 0f, toolbar, 0f) }
         layouts[state.layer]?.rows?.let { rows ->
-            val height = rowsHeightDp * density / rows.size
+            val scale = rowsHeightDp * density / rows.sumOf { it.heightWeight.toDouble() }.toFloat()
             val units = rows.maxOf { row -> row.keys.sumOf { it.widthWeight.toDouble() }.toFloat() }
-            rows.forEachIndexed { i, row -> addRow(row.keys, toolbar + i * height, height, units) }
+            var y = toolbar
+            for (row in rows) {
+                addRow(row.keys, y, row.heightWeight * scale, units)
+                y += row.heightWeight * scale
+            }
         }
         cells = result
     }
@@ -115,6 +122,7 @@ class KeyboardView(
             canvas.drawRoundRect(b.left + gap, b.top + gap, b.right - gap, b.bottom - gap, 6 * density, 6 * density, paint)
             val label = label(cell.key)
             paint.color = when {
+                !cell.key.enabled -> 0xFF777B80.toInt()
                 cell.key.id in SPECIAL_LETTERS -> if (dark) 0xFF7FD1C1.toInt() else 0xFF00695A.toInt()
                 dark -> 0xFFE3E5E8.toInt()
                 else -> 0xFF191C1E.toInt()
@@ -143,7 +151,7 @@ class KeyboardView(
                 touches.values.toList().forEach(::release)
                 val x = event.getX(index)
                 val y = event.getY(index)
-                val cell = cells.firstOrNull { it.bounds.contains(x, y) } ?: return true
+                val cell = cells.firstOrNull { it.bounds.contains(x, y) && it.key.enabled } ?: return true
                 val touch = Touch(cell)
                 touches[id] = touch
                 onPress(this)
