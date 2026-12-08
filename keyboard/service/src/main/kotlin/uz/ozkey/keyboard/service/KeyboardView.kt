@@ -56,6 +56,13 @@ class KeyboardView(
             invalidate()
         }
 
+    /** Panel buttons and the active profile's words; null hides the row. */
+    var profileRow: List<KeyConfig>? = null
+        set(value) { field = value; cancelTouches(); requestLayout(); layoutCells(); invalidate() }
+
+    private fun profileHeight() =
+        if (profileRow != null && state.policy.developerModeAllowed) TOOLBAR_DP * density else 0f
+
     var state = KeyboardState()
         set(value) {
             val relayout = value.layer != field.layer || showsToolbar(value) != showsToolbar(field)
@@ -76,7 +83,7 @@ class KeyboardView(
     private fun toolbarHeight() = if (showsToolbar(state)) TOOLBAR_DP * density else 0f
 
     override fun onMeasure(widthSpec: Int, heightSpec: Int) {
-        val height = style.rowsHeightDp * density + toolbarHeight() + bottomInset
+        val height = style.rowsHeightDp * density + profileHeight() + toolbarHeight() + bottomInset
         setMeasuredDimension(MeasureSpec.getSize(widthSpec), height.toInt())
     }
 
@@ -108,8 +115,12 @@ class KeyboardView(
                 x += key.widthWeight * unit
             }
         }
-        val toolbar = toolbarHeight()
-        if (toolbar > 0) layouts[LayerId.DEVELOPER]?.rows?.firstOrNull()?.let { addRow(it.keys, 0f, toolbar, 0f) }
+        val extra = profileHeight()
+        if (extra > 0) profileRow?.let { addRow(it, 0f, extra, 0f) }
+        val toolbar = extra + toolbarHeight()
+        if (toolbarHeight() > 0) {
+            layouts[LayerId.DEVELOPER]?.rows?.firstOrNull()?.let { addRow(it.keys, extra, toolbarHeight(), 0f) }
+        }
         layouts[state.layer]?.rows?.let { rows ->
             val scale = style.rowsHeightDp * density / rows.sumOf { it.heightWeight.toDouble() }.toFloat()
             val units = rows.maxOf { row -> row.keys.sumOf { it.widthWeight.toDouble() }.toFloat() }
@@ -158,6 +169,10 @@ class KeyboardView(
             if (!cell.key.enabled) paint.alpha = 90
             val size = if (label.length > 1) style.fontSizeSp * 0.6f else style.fontSizeSp.toFloat()
             paint.textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, size, resources.displayMetrics)
+            // Long words shrink until they fit their key.
+            val room = b.width() - gap * 2 - 4 * density
+            val wanted = paint.measureText(label)
+            if (wanted > room) paint.textSize *= room / wanted
             canvas.drawText(label, b.centerX(), b.centerY() - (paint.ascent() + paint.descent()) / 2, paint)
         }
     }

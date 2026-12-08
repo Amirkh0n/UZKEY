@@ -58,8 +58,14 @@ interface ProfileDao {
     @Insert
     suspend fun insert(profile: ProfileEntity): Long
 
-    @Query("SELECT * FROM keyboard_profiles ORDER BY name")
+    @Query("SELECT * FROM keyboard_profiles ORDER BY id")
     fun observeAll(): Flow<List<ProfileEntity>>
+
+    @Query("SELECT COUNT(*) FROM keyboard_profiles")
+    suspend fun count(): Int
+
+    @Query("DELETE FROM keyboard_profiles WHERE id = :id")
+    suspend fun delete(id: Long)
 }
 
 @Dao
@@ -75,6 +81,34 @@ interface SnippetDao {
     )
     fun search(query: String): Flow<List<SnippetEntity>>
 
+    @Query("SELECT COUNT(*) FROM snippets")
+    suspend fun count(): Int
+
     @Query("DELETE FROM snippets WHERE id = :id")
     suspend fun delete(id: Long)
+}
+
+@Dao
+interface ClipboardDao {
+    @Query("SELECT * FROM clipboard_items ORDER BY favorite DESC, created_at DESC")
+    fun observeAll(): Flow<List<ClipboardItemEntity>>
+
+    @Insert
+    suspend fun insert(item: ClipboardItemEntity)
+
+    @Query("DELETE FROM clipboard_items WHERE content = :content AND favorite = 0")
+    suspend fun removeDuplicate(content: String)
+
+    @Query("UPDATE clipboard_items SET favorite = :favorite WHERE id = :id")
+    suspend fun setFavorite(id: Long, favorite: Boolean)
+
+    /** Drops non-favorites that are too old or beyond the newest [keep]. */
+    @Query(
+        "DELETE FROM clipboard_items WHERE favorite = 0 AND (created_at < :oldest OR id NOT IN " +
+            "(SELECT id FROM clipboard_items WHERE favorite = 0 ORDER BY created_at DESC LIMIT :keep))",
+    )
+    suspend fun prune(oldest: Long, keep: Int)
+
+    @Query("DELETE FROM clipboard_items")
+    suspend fun clear()
 }

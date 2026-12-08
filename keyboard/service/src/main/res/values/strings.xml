@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="ime_name">ÖZKEY</string>
+    <string name="everyday">Kundalik</string>
+    <string name="clear">Tozalaş</string>
+    <string name="empty">Böş</string>
 </resources>

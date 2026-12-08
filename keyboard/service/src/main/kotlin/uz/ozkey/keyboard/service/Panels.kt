@@ -1,0 +1,60 @@
+package uz.ozkey.keyboard.service
+
+import android.content.Context
+import android.graphics.Color
+import android.view.View
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import android.widget.TextView
+import uz.ozkey.core.model.KeyAction
+import uz.ozkey.core.model.KeyConfig
+import uz.ozkey.core.model.Panel
+import uz.ozkey.core.model.Profile
+import uz.ozkey.core.model.KeyboardTheme
+
+/** The row above the keyboard: three panel buttons followed by the profile's words. */
+internal fun profileKeys(profile: Profile?): List<KeyConfig> {
+    fun panel(id: String, label: String, panel: Panel) = KeyConfig(id, label, KeyAction.OpenPanel(panel))
+    return listOf(
+        panel("p-profile", "☰", Panel.PROFILES),
+        panel("p-snippets", "{ }", Panel.SNIPPETS),
+        panel("p-clipboard", "📋", Panel.CLIPBOARD),
+    ) + profile?.quickKeys.orEmpty().mapIndexed { i, word ->
+        KeyConfig("q$i", word, KeyAction.CommitText(word), widthWeight = 1.2f)
+    }
+}
+
+internal class PanelEntry(val title: String, val onClick: () -> Unit, val onLongClick: (() -> Unit)? = null)
+
+/** A scrollable list shown in place of the keys. */
+internal fun panelView(
+    context: Context,
+    entries: List<PanelEntry>,
+    action: PanelEntry?,
+    theme: KeyboardTheme,
+    close: () -> Unit,
+): View {
+    val padding = (12 * context.resources.displayMetrics.density).toInt()
+    val list = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+    fun row(text: String, color: String, click: (() -> Unit)?, long: (() -> Unit)? = null) {
+        list.addView(
+            TextView(context).apply {
+                this.text = text
+                textSize = 16f
+                maxLines = 2
+                setTextColor(Color.parseColor(color))
+                setPadding(padding, padding, padding, padding)
+                setOnClickListener { click?.invoke(); close() }
+                if (long != null) setOnLongClickListener { long(); close(); true }
+            },
+        )
+    }
+    row("← ABC", theme.specialText, null)
+    action?.let { row(it.title, theme.specialText, it.onClick) }
+    if (entries.isEmpty()) row(context.getString(R.string.empty), theme.keyText, null)
+    entries.forEach { row(it.title, theme.keyText, it.onClick, it.onLongClick) }
+    return ScrollView(context).apply {
+        setBackgroundColor(Color.parseColor(theme.background))
+        addView(list)
+    }
+}

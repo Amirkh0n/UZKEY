@@ -19,6 +19,21 @@ class InputConnectionEditor(
 
     override fun commitText(text: String) = connection()?.commitText(text, 1) == true
 
+    override fun commitPair(open: String, close: String): Boolean {
+        val target = connection() ?: return false
+        // Cursor position 0 means "before the inserted text".
+        return target.commitText(open, 1) && (close.isEmpty() || target.commitText(close, 0))
+    }
+
+    override fun textBeforeCursor(length: Int) =
+        if (raw) "" else connection()?.getTextBeforeCursor(length, 0)?.toString().orEmpty()
+
+    override fun textAfterCursor(length: Int) =
+        if (raw) "" else connection()?.getTextAfterCursor(length, 0)?.toString().orEmpty()
+
+    override fun deleteAround(before: Int, after: Int) =
+        connection()?.deleteSurroundingText(before, after) == true
+
     override fun deleteBeforeCursor(): Boolean {
         val target = connection() ?: return false
         if (raw) return press(KeyEvent.KEYCODE_DEL, emptySet())

@@ -13,8 +13,14 @@ import uz.ozkey.keyboard.engine.TypingConfig
 class DefaultKeyboardEngineTest {
     private val log = mutableListOf<String>()
     private var time = 0L
+    private var before = ""
+    private var after = ""
     private val editor = object : EditorPort {
         override fun commitText(text: String) = log.add("text:$text")
+        override fun commitPair(open: String, close: String) = log.add("pair:$open$close")
+        override fun textBeforeCursor(length: Int) = before
+        override fun textAfterCursor(length: Int) = after
+        override fun deleteAround(before: Int, after: Int) = log.add("cut:$before,$after")
         override fun deleteBeforeCursor() = log.add("delete")
         override fun sendKey(key: SpecialKey, modifiers: Set<ModifierKey>) = log.add("key:$key$modifiers")
         override fun sendShortcut(char: Char, modifiers: Set<ModifierKey>) = log.add("shortcut:$char$modifiers")
@@ -79,5 +85,28 @@ class DefaultKeyboardEngineTest {
         engine.dispatch(KeyAction.LockModifier(ModifierKey.SHIFT))
         repeat(2) { engine.dispatch(KeyAction.SendKey(SpecialKey.LEFT)) }
         assertEquals(listOf("key:LEFT[SHIFT]", "key:LEFT[SHIFT]"), log)
+    }
+
+    @Test
+    fun `auto pairing pairs, deletes both and leaves apostrophes alone`() {
+        engine.config = TypingConfig(autoPairing = true)
+        type("(")
+        before = "("; after = ")"; engine.dispatch(KeyAction.Backspace)
+        before = "o"; after = ""; type("'")
+        assertEquals(listOf("pair:()", "cut:1,1", "text:'"), log)
+    }
+
+    @Test
+    fun `tab expands a snippet trigger`() {
+        engine.config = TypingConfig(triggers = mapOf("def" to "def f():"))
+        before = "x = def"; engine.dispatch(tab)
+        assertEquals(listOf("cut:3,0", "text:def f():"), log)
+    }
+
+    @Test
+    fun `terminal refuses multi line insert`() {
+        engine.onStartInput(InputPolicy.RESTRICTED.copy(rawTerminal = true), editor)
+        engine.insert("ls\nrm x"); engine.insert("ls")
+        assertEquals(listOf("text:ls"), log)
     }
 }

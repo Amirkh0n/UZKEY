@@ -31,6 +31,10 @@ sealed interface KeyAction {
     data class SwitchLayer(val layer: LayerId) : KeyAction
 
     @Serializable
+    @SerialName("panel")
+    data class OpenPanel(val panel: Panel) : KeyAction
+
+    @Serializable
     @SerialName("backspace")
     data object Backspace : KeyAction
 
@@ -38,6 +42,9 @@ sealed interface KeyAction {
     @SerialName("enter")
     data object Enter : KeyAction
 }
+
+@Serializable
+enum class Panel { SNIPPETS, CLIPBOARD, PROFILES }
 
 @Serializable
 enum class SpecialKey {

@@ -45,6 +45,7 @@ import uz.ozkey.core.model.KeyPosition
 import uz.ozkey.core.model.LayerId
 import uz.ozkey.core.model.LayoutValidator
 import uz.ozkey.core.model.ModifierKey
+import uz.ozkey.core.model.Panel
 import uz.ozkey.core.model.SpecialKey
 import uz.ozkey.core.model.addKeyAfter
 import uz.ozkey.core.model.keyAt
@@ -126,7 +127,7 @@ private fun Preview(state: EditorState, viewModel: LayoutEditorViewModel) {
     }
 }
 
-private enum class ActionType { TEXT, KEY, MODIFIER, LAYER, BACKSPACE, ENTER }
+private enum class ActionType { TEXT, KEY, MODIFIER, LAYER, BACKSPACE, ENTER, PANEL }
 
 private fun KeyAction.type() = when (this) {
     is KeyAction.CommitText -> ActionType.TEXT
@@ -135,6 +136,7 @@ private fun KeyAction.type() = when (this) {
     is KeyAction.SwitchLayer -> ActionType.LAYER
     KeyAction.Backspace -> ActionType.BACKSPACE
     KeyAction.Enter -> ActionType.ENTER
+    is KeyAction.OpenPanel -> ActionType.PANEL
 }
 
 private fun defaultAction(type: ActionType, label: String): KeyAction = when (type) {
@@ -144,6 +146,7 @@ private fun defaultAction(type: ActionType, label: String): KeyAction = when (ty
     ActionType.LAYER -> KeyAction.SwitchLayer(LayerId.LETTERS)
     ActionType.BACKSPACE -> KeyAction.Backspace
     ActionType.ENTER -> KeyAction.Enter
+    ActionType.PANEL -> KeyAction.OpenPanel(Panel.SNIPPETS)
 }
 
 @Composable
@@ -170,6 +173,9 @@ private fun KeyForm(state: EditorState, position: KeyPosition, key: KeyConfig, v
         }
         is KeyAction.SwitchLayer -> Chips(LayerId.entries - LayerId.DEVELOPER, action.layer, { it.name }) {
             update(key.copy(action = KeyAction.SwitchLayer(it)))
+        }
+        is KeyAction.OpenPanel -> Chips(Panel.entries, action.panel, { it.name }) {
+            update(key.copy(action = KeyAction.OpenPanel(it)))
         }
         else -> Unit
     }

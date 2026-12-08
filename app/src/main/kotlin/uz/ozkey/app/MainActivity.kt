@@ -39,6 +39,7 @@ import javax.inject.Inject
 import kotlinx.coroutines.launch
 import uz.ozkey.app.appearance.AppearanceActivity
 import uz.ozkey.app.editor.LayoutEditorActivity
+import uz.ozkey.app.tools.ToolsActivity
 import uz.ozkey.core.design.OzkeyTheme
 import uz.ozkey.core.model.KeyboardSettings
 import uz.ozkey.core.model.SettingsRepository
@@ -82,6 +83,9 @@ class MainActivity : ComponentActivity() {
                         }
                         Button(onClick = { startActivity(Intent(this@MainActivity, AppearanceActivity::class.java)) }) {
                             Text(stringResource(R.string.appearance))
+                        }
+                        Button(onClick = { startActivity(Intent(this@MainActivity, ToolsActivity::class.java)) }) {
+                            Text(stringResource(R.string.tools))
                         }
                         Text(stringResource(R.string.tab_mode))
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

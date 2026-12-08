@@ -9,6 +9,7 @@ data class InputPolicy(
     val learningAllowed: Boolean,
     val clipboardHistoryAllowed: Boolean,
     val developerModeAllowed: Boolean,
+    val rawTerminal: Boolean = false,
 ) {
     companion object {
         /** Used for password fields and whenever the field type is unknown. */

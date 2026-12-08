@@ -17,7 +17,14 @@ data class KeyboardState(
     fun isActive(key: ModifierKey) = stateOf(key) != ModifierState.INACTIVE
 }
 
-data class TypingConfig(val tabMode: TabMode = TabMode.LITERAL, val indentSize: Int = 4)
+data class TypingConfig(
+    val tabMode: TabMode = TabMode.LITERAL,
+    val indentSize: Int = 4,
+    val autoPairing: Boolean = false,
+    val pairAngleBrackets: Boolean = false,
+    /** Trigger word to snippet content; the word expands when TAB follows it. */
+    val triggers: Map<String, String> = emptyMap(),
+)
 
 interface KeyboardEngine {
     val state: StateFlow<KeyboardState>
@@ -29,4 +36,7 @@ interface KeyboardEngine {
     fun onFinishInput()
 
     fun dispatch(action: KeyAction)
+
+    /** Inserts snippet or clipboard text. Multi-line text is refused in terminals. */
+    fun insert(text: String)
 }

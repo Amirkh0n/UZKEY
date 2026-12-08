@@ -9,7 +9,10 @@ import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
 import kotlinx.serialization.json.Json
 import uz.ozkey.core.database.OzkeyDatabase
+import uz.ozkey.core.model.ClipboardRepository
 import uz.ozkey.core.model.KeyboardLayout
+import uz.ozkey.core.model.ProfileRepository
+import uz.ozkey.core.model.SnippetRepository
 import uz.ozkey.core.model.LayoutRepository
 import uz.ozkey.core.model.ThemeRepository
 
@@ -33,4 +36,20 @@ object DataModule {
     @Provides
     @Singleton
     fun provideThemeRepository(database: OzkeyDatabase): ThemeRepository = RoomThemeRepository(database.themeDao())
+
+    @Provides
+    @Singleton
+    fun provideSnippetRepository(@ApplicationContext context: Context, database: OzkeyDatabase): SnippetRepository =
+        RoomSnippetRepository(database, Json.decodeFromString(context.asset("snippets.json")))
+
+    @Provides
+    @Singleton
+    fun provideProfileRepository(@ApplicationContext context: Context, database: OzkeyDatabase): ProfileRepository =
+        RoomProfileRepository(database, Json.decodeFromString(context.asset("profiles.json")))
+
+    @Provides
+    @Singleton
+    fun provideClipboardRepository(database: OzkeyDatabase): ClipboardRepository = RoomClipboardRepository(database)
+
+    private fun Context.asset(name: String) = assets.open(name).bufferedReader().use { it.readText() }
 }

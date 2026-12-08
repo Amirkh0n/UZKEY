@@ -57,25 +57,42 @@ class DefaultKeyboardEngine(private val clock: () -> Long) : KeyboardEngine {
                     ?: if (action.text == " ") target.sendShortcut(' ', modifiers) else Unit
             } else {
                 val shift = current.isActive(ModifierKey.SHIFT)
-                target.commitText(if (shift) action.text.uppercase(Locale.ROOT) else action.text)
+                val text = if (shift) action.text.uppercase(Locale.ROOT) else action.text
+                if (!config.autoPairing || !AutoPair.type(target, text, config.pairAngleBrackets)) {
+                    target.commitText(text)
+                }
             }
             is KeyAction.SendKey -> sendKey(target, fnKey(action.key)?.takeIf { fn } ?: action.key, modifiers)
             KeyAction.Backspace -> if (fn) {
                 target.sendKey(SpecialKey.FORWARD_DELETE, modifiers)
             } else if (chord) {
                 target.sendKey(SpecialKey.BACKSPACE, modifiers)
-            } else {
+            } else if (!config.autoPairing || !AutoPair.backspace(target, config.pairAngleBrackets)) {
                 target.deleteBeforeCursor()
             }
             KeyAction.Enter -> target.performEnter()
-            is KeyAction.ToggleModifier, is KeyAction.LockModifier, is KeyAction.SwitchLayer -> Unit
+            is KeyAction.ToggleModifier, is KeyAction.LockModifier, is KeyAction.SwitchLayer,
+            is KeyAction.OpenPanel -> Unit
         }
         releaseLatched()
+    }
+
+    override fun insert(text: String) {
+        val target = editor ?: return
+        // A terminal runs every line it receives, so pasting several lines would execute them.
+        if (state.value.policy.rawTerminal && text.any { it == '\n' || it == '\r' }) return
+        target.commitText(text)
     }
 
     private fun sendKey(target: EditorPort, key: SpecialKey, modifiers: Set<ModifierKey>) {
         if (key != SpecialKey.TAB || modifiers.isNotEmpty()) {
             target.sendKey(key, modifiers)
+            return
+        }
+        val word = target.textBeforeCursor(40).takeLastWhile { !it.isWhitespace() }
+        config.triggers[word]?.let {
+            target.deleteAround(word.length, 0)
+            target.commitText(it)
             return
         }
         when (config.tabMode) {

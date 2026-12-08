@@ -62,7 +62,8 @@ class TypingTest {
             val toolbar = 40 * metrics.density
             val row = 220 * metrics.density / 4
             // The navigation bar inset, if any, lies below the rows, so measure from the top.
-            val top = area.bottom - area.height().toFloat()
+            // The profile row is above the developer row, so offsets below skip it.
+            val top = area.bottom - area.height().toFloat() + toolbar
             fun tap(x: Float, y: Float) {
                 shell("input tap ${(area.left + x * area.width()).toInt()} ${y.toInt()}")
                 SystemClock.sleep(250)

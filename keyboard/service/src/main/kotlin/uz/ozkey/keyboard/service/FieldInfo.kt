@@ -9,7 +9,7 @@ import uz.ozkey.keyboard.engine.InputPolicy
 fun isRawField(inputType: Int) = inputType == InputType.TYPE_NULL
 
 fun policyFor(inputType: Int, imeOptions: Int): InputPolicy {
-    if (isRawField(inputType)) return InputPolicy.RESTRICTED.copy(developerModeAllowed = true)
+    if (isRawField(inputType)) return InputPolicy.RESTRICTED.copy(developerModeAllowed = true, rawTerminal = true)
     val variation = inputType and InputType.TYPE_MASK_VARIATION
     val password = when (inputType and InputType.TYPE_MASK_CLASS) {
         InputType.TYPE_CLASS_TEXT -> variation == InputType.TYPE_TEXT_VARIATION_PASSWORD ||

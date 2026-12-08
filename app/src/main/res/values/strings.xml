@@ -41,4 +41,19 @@
     <string name="sound">Tovuş</string>
     <string name="custom_colors">Öz ranglaringiz (#RRGGBB)</string>
     <string name="color_names">Fon|Fon (gradient)|Tugma|Matn|ÖĞŞÇ|Qulflangan|Bosilgan|Çegara</string>
+    <string name="tools">Snippet, profil, clipboard</string>
+    <string name="clipboard_history">Clipboard tarixi</string>
+    <string name="clear_history">Tarixni tozalaş</string>
+    <string name="profiles">Profillar</string>
+    <string name="profile_name">Yangi profil nomi (tili ham şu)</string>
+    <string name="profile_words">Tezkor sözlar, boşliq bilan</string>
+    <string name="snippets">Snippetlar</string>
+    <string name="search">Qidiruv</string>
+    <string name="title">Nomi</string>
+    <string name="content">Matni</string>
+    <string name="language">Tili (python, javascript, html…)</string>
+    <string name="trigger">Trigger (keyin TAB)</string>
+    <string name="favorite">Sevimli</string>
+    <string name="add">Qöşiş</string>
+    <string name="category">Kategoriya</string>
 </resources>
