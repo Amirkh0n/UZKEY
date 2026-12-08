@@ -25,4 +25,20 @@
     <string name="editor_hint">Tugmani bosib tahrirlang. Uzoq bosib, boshqa tugma ustiga suring.</string>
     <string name="saved">Saqlandi</string>
     <string name="error">Xato: %1$s</string>
+    <string name="appearance">Köriniş va tovuş</string>
+    <string name="theme">Mavzu</string>
+    <string name="height_portrait">Balandlik (tik): %1$d dp</string>
+    <string name="height_landscape">Balandlik (yotiq): %1$d dp</string>
+    <string name="width_portrait">Kenglik (tik): %1$d%%</string>
+    <string name="width_landscape">Kenglik (yotiq): %1$d%%</string>
+    <string name="alignment">Joylaşuv (kenglik 100%% dan kiçik bölsa)</string>
+    <string name="spacing">Tugmalar orasi: %1$d dp</string>
+    <string name="radius">Burçak: %1$d dp</string>
+    <string name="font_size">Şrift ölçami: %1$d sp</string>
+    <string name="font">Şrift</string>
+    <string name="opacity">Tugma şaffofligi: %1$d%%</string>
+    <string name="vibration">Vibratsiya</string>
+    <string name="sound">Tovuş</string>
+    <string name="custom_colors">Öz ranglaringiz (#RRGGBB)</string>
+    <string name="color_names">Fon|Fon (gradient)|Tugma|Matn|ÖĞŞÇ|Qulflangan|Bosilgan|Çegara</string>
 </resources>

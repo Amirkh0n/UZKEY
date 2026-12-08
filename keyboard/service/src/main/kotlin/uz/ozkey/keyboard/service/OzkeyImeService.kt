@@ -1,6 +1,5 @@
 package uz.ozkey.keyboard.service
 
-import android.content.res.Configuration
 import android.inputmethodservice.InputMethodService
 import android.media.AudioManager
 import android.os.SystemClock
@@ -15,9 +14,11 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import uz.ozkey.core.model.KeyboardLayout
 import uz.ozkey.core.model.KeyboardSettings
+import uz.ozkey.core.model.KeyboardTheme
 import uz.ozkey.core.model.LayerId
 import uz.ozkey.core.model.LayoutRepository
 import uz.ozkey.core.model.SettingsRepository
+import uz.ozkey.core.model.ThemeRepository
 import uz.ozkey.keyboard.engine.DefaultKeyboardEngine
 import uz.ozkey.keyboard.engine.TypingConfig
 
@@ -26,17 +27,20 @@ class OzkeyImeService : InputMethodService() {
 
     @Inject lateinit var repository: SettingsRepository
     @Inject lateinit var layoutRepository: LayoutRepository
+    @Inject lateinit var themeRepository: ThemeRepository
 
     private val scope = MainScope()
     private val engine = DefaultKeyboardEngine(SystemClock::uptimeMillis)
     private var view: KeyboardView? = null
     private var settings = KeyboardSettings()
+    private var customTheme: KeyboardTheme? = null
     private var layouts: Map<LayerId, KeyboardLayout>? = null
 
     override fun onCreate() {
         super.onCreate()
         repository.settings.onEach { settings = it; applySettings() }.launchIn(scope)
         layoutRepository.layouts.onEach { layouts = it; view?.layouts = it }.launchIn(scope)
+        themeRepository.custom.onEach { customTheme = it; applySettings() }.launchIn(scope)
         engine.state.onEach { view?.state = it }.launchIn(scope)
     }
 
@@ -73,9 +77,7 @@ class OzkeyImeService : InputMethodService() {
 
     private fun applySettings() {
         engine.config = TypingConfig(settings.tabMode, settings.indentSize)
-        val landscape = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
-        view?.rowsHeightDp = if (landscape) settings.heightLandscapeDp else settings.heightPortraitDp
-        view?.developerRow = settings.developerMode
+        view?.style = KeyboardStyle.from(settings, customTheme, resources.configuration)
     }
 
     private fun feedback(source: View) {

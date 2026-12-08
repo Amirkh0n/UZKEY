@@ -42,6 +42,18 @@ interface LayoutDao {
 }
 
 @Dao
+interface ThemeDao {
+    @Upsert
+    suspend fun upsert(theme: ThemeEntity)
+
+    @Query("SELECT * FROM themes WHERE name = :name")
+    fun observe(name: String): Flow<ThemeEntity?>
+
+    @Query("SELECT id FROM themes WHERE name = :name")
+    suspend fun idOf(name: String): Long?
+}
+
+@Dao
 interface ProfileDao {
     @Insert
     suspend fun insert(profile: ProfileEntity): Long

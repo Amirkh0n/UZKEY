@@ -11,6 +11,7 @@ import kotlinx.serialization.json.Json
 import uz.ozkey.core.database.OzkeyDatabase
 import uz.ozkey.core.model.KeyboardLayout
 import uz.ozkey.core.model.LayoutRepository
+import uz.ozkey.core.model.ThemeRepository
 
 @Module
 @InstallIn(SingletonComponent::class)
@@ -28,4 +29,8 @@ object DataModule {
             .associateBy { it.layer }
         return RoomLayoutRepository(database.layoutDao(), builtin)
     }
+
+    @Provides
+    @Singleton
+    fun provideThemeRepository(database: OzkeyDatabase): ThemeRepository = RoomThemeRepository(database.themeDao())
 }

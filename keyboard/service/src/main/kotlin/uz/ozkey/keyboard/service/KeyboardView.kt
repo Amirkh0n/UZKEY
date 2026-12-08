@@ -2,21 +2,26 @@ package uz.ozkey.keyboard.service
 
 import android.annotation.SuppressLint
 import android.content.Context
-import android.content.res.Configuration
 import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.RectF
+import android.graphics.Shader
 import android.os.Build
+import android.util.TypedValue
 import android.view.MotionEvent
 import android.view.View
 import android.view.WindowInsets
 import java.util.Locale
 import uz.ozkey.core.model.KeyAction
 import uz.ozkey.core.model.KeyConfig
+import uz.ozkey.core.model.KeyboardSettings
 import uz.ozkey.core.model.KeyboardLayout
 import uz.ozkey.core.model.LayerId
 import uz.ozkey.core.model.ModifierKey
 import uz.ozkey.core.model.ModifierState
+import uz.ozkey.core.model.OneHandMode
 import uz.ozkey.core.model.SpecialKey
 import uz.ozkey.keyboard.engine.KeyboardState
 import uz.ozkey.keyboard.engine.fnKey
@@ -38,8 +43,18 @@ class KeyboardView(
     private val touches = LinkedHashMap<Int, Touch>()
     private var cells = emptyList<Cell>()
     private var bottomInset = 0
-    private val dark = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK ==
-        Configuration.UI_MODE_NIGHT_YES
+    private var keyboardLeft = 0f
+    private var keyboardWidth = 0f
+    private val background = Paint()
+
+    var style = KeyboardStyle.from(KeyboardSettings(), null, resources.configuration)
+        set(value) {
+            field = value
+            paint.typeface = value.typeface
+            requestLayout()
+            layoutCells()
+            invalidate()
+        }
 
     var state = KeyboardState()
         set(value) {
@@ -56,17 +71,12 @@ class KeyboardView(
     var layouts = initialLayouts
         set(value) { field = value; cancelTouches(); layoutCells(); invalidate() }
 
-    var rowsHeightDp = 220
-        set(value) { field = value; requestLayout() }
 
-    var developerRow = true
-        set(value) { field = value; requestLayout(); layoutCells(); invalidate() }
-
-    private fun showsToolbar(s: KeyboardState) = developerRow && s.policy.developerModeAllowed
+    private fun showsToolbar(s: KeyboardState) = style.developerRow && s.policy.developerModeAllowed
     private fun toolbarHeight() = if (showsToolbar(state)) TOOLBAR_DP * density else 0f
 
     override fun onMeasure(widthSpec: Int, heightSpec: Int) {
-        val height = rowsHeightDp * density + toolbarHeight() + bottomInset
+        val height = style.rowsHeightDp * density + toolbarHeight() + bottomInset
         setMeasuredDimension(MeasureSpec.getSize(widthSpec), height.toInt())
     }
 
@@ -82,10 +92,17 @@ class KeyboardView(
 
     private fun layoutCells() {
         val result = mutableListOf<Cell>()
+        // A narrower keyboard sits in the middle or on the side chosen by one-hand mode.
+        keyboardWidth = width * style.widthPercent / 100f
+        keyboardLeft = when (style.oneHandMode) {
+            OneHandMode.LEFT -> 0f
+            OneHandMode.RIGHT -> width - keyboardWidth
+            OneHandMode.OFF -> (width - keyboardWidth) / 2
+        }
         fun addRow(keys: List<KeyConfig>, top: Float, height: Float, units: Float) {
             val total = keys.sumOf { it.widthWeight.toDouble() }.toFloat()
-            val unit = width / maxOf(units, total)
-            var x = (width - total * unit) / 2
+            val unit = keyboardWidth / maxOf(units, total)
+            var x = keyboardLeft + (keyboardWidth - total * unit) / 2
             for (key in keys) {
                 result += Cell(key, RectF(x, top, x + key.widthWeight * unit, top + height))
                 x += key.widthWeight * unit
@@ -94,7 +111,7 @@ class KeyboardView(
         val toolbar = toolbarHeight()
         if (toolbar > 0) layouts[LayerId.DEVELOPER]?.rows?.firstOrNull()?.let { addRow(it.keys, 0f, toolbar, 0f) }
         layouts[state.layer]?.rows?.let { rows ->
-            val scale = rowsHeightDp * density / rows.sumOf { it.heightWeight.toDouble() }.toFloat()
+            val scale = style.rowsHeightDp * density / rows.sumOf { it.heightWeight.toDouble() }.toFloat()
             val units = rows.maxOf { row -> row.keys.sumOf { it.widthWeight.toDouble() }.toFloat() }
             var y = toolbar
             for (row in rows) {
@@ -106,31 +123,46 @@ class KeyboardView(
     }
 
     override fun onDraw(canvas: Canvas) {
-        canvas.drawColor(if (dark) 0xFF121416.toInt() else 0xFFE1E4E8.toInt())
-        val gap = 2 * density
+        val theme = style.theme
+        background.shader = LinearGradient(
+            0f, 0f, 0f, height.toFloat(),
+            theme.background.argb(), theme.backgroundEnd.argb(), Shader.TileMode.CLAMP,
+        )
+        canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), background)
+        val gap = style.keySpacingDp * density / 2
+        val radius = style.cornerRadiusDp * density
         val pressed = touches.values.map { it.cell.key.id }
         for (cell in cells) {
             val modifier = (cell.key.action as? KeyAction.ToggleModifier)?.modifier
             val modifierState = modifier?.let(state::stateOf) ?: ModifierState.INACTIVE
-            paint.color = when {
-                modifierState == ModifierState.LOCKED -> 0xFF00897B.toInt()
-                modifierState != ModifierState.INACTIVE || cell.key.id in pressed -> 0xFF4DB6AC.toInt()
-                dark -> 0xFF2A2E33.toInt()
-                else -> 0xFFFFFFFF.toInt()
-            }
+            val fill = when {
+                modifierState == ModifierState.LOCKED -> theme.accent
+                modifierState != ModifierState.INACTIVE || cell.key.id in pressed -> theme.pressed
+                else -> theme.key
+            }.argb()
             val b = cell.bounds
-            canvas.drawRoundRect(b.left + gap, b.top + gap, b.right - gap, b.bottom - gap, 6 * density, 6 * density, paint)
-            val label = label(cell.key)
-            paint.color = when {
-                !cell.key.enabled -> 0xFF777B80.toInt()
-                cell.key.id in SPECIAL_LETTERS -> if (dark) 0xFF7FD1C1.toInt() else 0xFF00695A.toInt()
-                dark -> 0xFFE3E5E8.toInt()
-                else -> 0xFF191C1E.toInt()
+            paint.style = Paint.Style.FILL
+            paint.color = fill
+            paint.alpha = Color.alpha(fill) * style.keyOpacityPercent / 100
+            canvas.drawRoundRect(b.left + gap, b.top + gap, b.right - gap, b.bottom - gap, radius, radius, paint)
+            val border = theme.border.argb()
+            if (Color.alpha(border) > 0) {
+                paint.style = Paint.Style.STROKE
+                paint.strokeWidth = density
+                paint.color = border
+                canvas.drawRoundRect(b.left + gap, b.top + gap, b.right - gap, b.bottom - gap, radius, radius, paint)
+                paint.style = Paint.Style.FILL
             }
-            paint.textSize = (if (label.length > 1) 12 else 20) * resources.displayMetrics.scaledDensityCompat()
+            val label = label(cell.key)
+            paint.color = (if (cell.key.id in SPECIAL_LETTERS) theme.specialText else theme.keyText).argb()
+            if (!cell.key.enabled) paint.alpha = 90
+            val size = if (label.length > 1) style.fontSizeSp * 0.6f else style.fontSizeSp.toFloat()
+            paint.textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, size, resources.displayMetrics)
             canvas.drawText(label, b.centerX(), b.centerY() - (paint.ascent() + paint.descent()) / 2, paint)
         }
     }
+
+    private fun String.argb() = Color.parseColor(this)
 
     private fun label(key: KeyConfig): String {
         val special = (key.action as? KeyAction.SendKey)?.key
@@ -204,9 +236,6 @@ class KeyboardView(
         cancelTouches()
         super.onDetachedFromWindow()
     }
-
-    private fun android.util.DisplayMetrics.scaledDensityCompat() =
-        android.util.TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_SP, 1f, this)
 
     companion object {
         const val TOOLBAR_DP = 40

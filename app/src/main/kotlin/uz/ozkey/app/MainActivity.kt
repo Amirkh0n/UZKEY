@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 import kotlinx.coroutines.launch
+import uz.ozkey.app.appearance.AppearanceActivity
 import uz.ozkey.app.editor.LayoutEditorActivity
 import uz.ozkey.core.design.OzkeyTheme
 import uz.ozkey.core.model.KeyboardSettings
@@ -78,6 +79,9 @@ class MainActivity : ComponentActivity() {
                         }
                         Button(onClick = { startActivity(Intent(this@MainActivity, LayoutEditorActivity::class.java)) }) {
                             Text(stringResource(R.string.layout_editor))
+                        }
+                        Button(onClick = { startActivity(Intent(this@MainActivity, AppearanceActivity::class.java)) }) {
+                            Text(stringResource(R.string.appearance))
                         }
                         Text(stringResource(R.string.tab_mode))
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

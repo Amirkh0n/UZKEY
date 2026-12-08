@@ -34,7 +34,13 @@ class DataStoreSettingsRepository(
 
 private object Keys {
     val activeProfile = longPreferencesKey("active_profile_id")
-    val activeTheme = longPreferencesKey("active_theme_id")
+    val theme = stringPreferencesKey("theme_id")
+    val widthLandscape = intPreferencesKey("width_landscape_percent")
+    val spacing = intPreferencesKey("key_spacing_dp")
+    val radius = intPreferencesKey("corner_radius_dp")
+    val fontSize = intPreferencesKey("font_size_sp")
+    val font = stringPreferencesKey("key_font")
+    val opacity = intPreferencesKey("key_opacity_percent")
     val heightPortrait = intPreferencesKey("height_portrait_dp")
     val heightLandscape = intPreferencesKey("height_landscape_dp")
     val width = intPreferencesKey("width_percent")
@@ -54,7 +60,13 @@ private fun Preferences.toSettings(): KeyboardSettings {
     val default = KeyboardSettings()
     return KeyboardSettings(
         activeProfileId = this[Keys.activeProfile],
-        activeThemeId = this[Keys.activeTheme],
+        themeId = this[Keys.theme] ?: default.themeId,
+        widthLandscapePercent = this[Keys.widthLandscape] ?: default.widthLandscapePercent,
+        keySpacingDp = this[Keys.spacing] ?: default.keySpacingDp,
+        cornerRadiusDp = this[Keys.radius] ?: default.cornerRadiusDp,
+        fontSizeSp = this[Keys.fontSize] ?: default.fontSizeSp,
+        keyFont = enumOr(this[Keys.font], default.keyFont),
+        keyOpacityPercent = this[Keys.opacity] ?: default.keyOpacityPercent,
         heightPortraitDp = this[Keys.heightPortrait] ?: default.heightPortraitDp,
         heightLandscapeDp = this[Keys.heightLandscape] ?: default.heightLandscapeDp,
         widthPercent = this[Keys.width] ?: default.widthPercent,
@@ -76,7 +88,13 @@ private inline fun <reified T : Enum<T>> enumOr(name: String?, fallback: T): T =
 
 private fun MutablePreferences.write(value: KeyboardSettings) {
     putOrRemove(Keys.activeProfile, value.activeProfileId)
-    putOrRemove(Keys.activeTheme, value.activeThemeId)
+    this[Keys.theme] = value.themeId
+    this[Keys.widthLandscape] = value.widthLandscapePercent
+    this[Keys.spacing] = value.keySpacingDp
+    this[Keys.radius] = value.cornerRadiusDp
+    this[Keys.fontSize] = value.fontSizeSp
+    this[Keys.font] = value.keyFont.name
+    this[Keys.opacity] = value.keyOpacityPercent
     this[Keys.heightPortrait] = value.heightPortraitDp
     this[Keys.heightLandscape] = value.heightLandscapeDp
     this[Keys.width] = value.widthPercent
