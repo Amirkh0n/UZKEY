@@ -20,9 +20,9 @@ class TypingTest {
     private val automation = instrumentation.uiAutomation
     private val ime = "uz.ozkey.app/uz.ozkey.keyboard.service.OzkeyImeService"
 
-    private fun shell(command: String) {
-        ParcelFileDescriptor.AutoCloseInputStream(automation.executeShellCommand(command)).use { it.readBytes() }
-    }
+    private fun shell(command: String): String =
+        ParcelFileDescriptor.AutoCloseInputStream(automation.executeShellCommand(command))
+            .use { it.readBytes().decodeToString() }
 
     private fun keyboardBounds(): Rect? {
         val window = automation.windows.firstOrNull { it.type == AccessibilityWindowInfo.TYPE_INPUT_METHOD }
@@ -35,8 +35,10 @@ class TypingTest {
         automation.serviceInfo = automation.serviceInfo.apply {
             flags = flags or AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS
         }
-        shell("ime enable $ime")
-        shell("ime set $ime")
+        // Emulators report a hardware keyboard, which can suppress the on-screen one.
+        shell("settings put secure show_ime_with_hard_keyboard 1")
+        val enabled = shell("ime enable $ime")
+        val selected = shell("ime set $ime")
 
         ActivityScenario.launch(TypingTestActivity::class.java).use { scenario ->
             var bounds: Rect? = null
@@ -50,7 +52,11 @@ class TypingTest {
                 }
             }
             SystemClock.sleep(1000)
-            val area = checkNotNull(keyboardBounds()) { "keyboard did not appear" }
+            val area = checkNotNull(keyboardBounds()) {
+                val dump = shell("dumpsys input_method").lines()
+                    .filter { Regex("mCurMethodId|mCurId|mInputShown|mShowRequested|mWindowVisible").containsMatchIn(it) }
+                "keyboard did not appear: $enabled $selected windows=${automation.windows.map { it.type }} $dump"
+            }
 
             val metrics = instrumentation.targetContext.resources.displayMetrics
             val toolbar = 40 * metrics.density
