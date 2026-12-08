@@ -18,6 +18,11 @@ jobs:
           distribution: temurin
           java-version: "21"
       - uses: gradle/actions/setup-gradle@v5
+      # One debug key across runs, so a newer test APK installs over the old one.
+      - uses: actions/cache@v5
+        with:
+          path: ~/.android/debug.keystore
+          key: debug-keystore-v1
       - name: Test, lint, build
         run: ./gradlew test :app:lintDebug :app:assembleDebug :app:assembleRelease --stacktrace
       - name: Verify there is no INTERNET permission
