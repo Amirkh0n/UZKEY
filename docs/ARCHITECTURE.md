@@ -34,8 +34,7 @@ Qoidalar:
 | `:core:database` | Room entity, DAO, migratsiya | bor |
 | `:core:design` | Material 3 mavzusi | bor |
 | `:data` | Room ustidagi repositorylar | Sprint 3 |
-| `:keyboard:service` | `InputMethodService`, `EditorPort` | Sprint 1 |
-| `:keyboard:view` | Canvas asosidagi klaviatura, touch | Sprint 1 |
+| `:keyboard:service` | IME, `EditorPort`, Canvas view, layout JSON | bor |
 | `:features:alphabet` | Alifbo, normalizatsiya | Sprint 1 |
 | `:features:developer`, `snippets`, `clipboard`, `profiles` | — | Sprint 2–5 |
 | `:features:themes` | — | Sprint 4 |

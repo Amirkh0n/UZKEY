@@ -5,20 +5,26 @@ import uz.ozkey.core.model.KeyAction
 import uz.ozkey.core.model.LayerId
 import uz.ozkey.core.model.ModifierKey
 import uz.ozkey.core.model.ModifierState
+import uz.ozkey.core.model.TabMode
 
 /** Immutable state rendered by the keyboard view. */
 data class KeyboardState(
     val layer: LayerId = LayerId.LETTERS,
     val modifiers: Map<ModifierKey, ModifierState> = emptyMap(),
     val policy: InputPolicy = InputPolicy.RESTRICTED,
-)
+) {
+    fun stateOf(key: ModifierKey) = modifiers[key] ?: ModifierState.INACTIVE
+    fun isActive(key: ModifierKey) = stateOf(key) != ModifierState.INACTIVE
+}
 
-/** Contract between the view/service and keyboard logic. Implemented in Sprint 1. */
+data class TypingConfig(val tabMode: TabMode = TabMode.LITERAL, val indentSize: Int = 4)
+
 interface KeyboardEngine {
     val state: StateFlow<KeyboardState>
+    var config: TypingConfig
 
     /** Called each time a text field gains focus. */
-    fun onStartInput(policy: InputPolicy, editor: EditorPort)
+    fun onStartInput(policy: InputPolicy, editor: EditorPort, layer: LayerId = LayerId.LETTERS)
 
     fun onFinishInput()
 

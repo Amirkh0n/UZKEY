@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">ÖZKEY</string>
-    <string name="foundation_status">Loyiha poydevori. Klaviatura hali qo‘shilmagan (Sprint 1).</string>
+    <string name="enable_keyboard">1. Klaviaturani yoqish</string>
+    <string name="select_keyboard">2. ÖZKEY’ni tanlash</string>
+    <string name="developer_row">TAB / CTRL qatori</string>
+    <string name="try_here">Shu yerda sinab ko‘ring</string>
 </resources>

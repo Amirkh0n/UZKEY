@@ -1,0 +1,104 @@
+package uz.ozkey.keyboard.engine
+
+import java.util.Locale
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import uz.ozkey.core.model.KeyAction
+import uz.ozkey.core.model.LayerId
+import uz.ozkey.core.model.ModifierKey
+import uz.ozkey.core.model.ModifierState
+import uz.ozkey.core.model.SpecialKey
+import uz.ozkey.core.model.TabMode
+
+class DefaultKeyboardEngine(private val clock: () -> Long) : KeyboardEngine {
+
+    private val mutableState = MutableStateFlow(KeyboardState())
+    override val state = mutableState.asStateFlow()
+    override var config = TypingConfig()
+
+    private var editor: EditorPort? = null
+    private var lastTap: Pair<ModifierKey, Long>? = null
+
+    override fun onStartInput(policy: InputPolicy, editor: EditorPort, layer: LayerId) {
+        this.editor = editor
+        lastTap = null
+        mutableState.value = KeyboardState(layer = layer, policy = policy)
+    }
+
+    override fun onFinishInput() {
+        editor = null
+        mutableState.value = KeyboardState()
+    }
+
+    override fun dispatch(action: KeyAction) {
+        if (action is KeyAction.ToggleModifier) return toggle(action.modifier)
+        lastTap = null
+        if (action is KeyAction.SwitchLayer) {
+            mutableState.update { it.copy(layer = action.layer) }
+            return
+        }
+        val target = editor ?: return
+        val current = state.value
+        val modifiers = current.modifiers.keys
+        val chord = modifiers.any { it == ModifierKey.CTRL || it == ModifierKey.ALT }
+        when (action) {
+            is KeyAction.CommitText -> if (chord) {
+                // Only Latin letters and digits have Android key codes.
+                action.text.singleOrNull()
+                    ?.takeIf { it in 'a'..'z' || it in '0'..'9' }
+                    ?.let { target.sendShortcut(it, modifiers) }
+                    ?: if (action.text == " ") target.sendShortcut(' ', modifiers) else Unit
+            } else {
+                val shift = current.isActive(ModifierKey.SHIFT)
+                target.commitText(if (shift) action.text.uppercase(Locale.ROOT) else action.text)
+            }
+            is KeyAction.SendKey -> sendKey(target, action.key, modifiers)
+            KeyAction.Backspace -> if (chord) {
+                target.sendKey(SpecialKey.BACKSPACE, modifiers)
+            } else {
+                target.deleteBeforeCursor()
+            }
+            KeyAction.Enter -> target.performEnter()
+            is KeyAction.ToggleModifier, is KeyAction.SwitchLayer -> Unit
+        }
+        releaseLatched()
+    }
+
+    private fun sendKey(target: EditorPort, key: SpecialKey, modifiers: Set<ModifierKey>) {
+        if (key != SpecialKey.TAB || modifiers.isNotEmpty()) {
+            target.sendKey(key, modifiers)
+            return
+        }
+        when (config.tabMode) {
+            TabMode.LITERAL -> target.sendKey(key, modifiers)
+            TabMode.INDENT -> target.commitText(" ".repeat(config.indentSize))
+            TabMode.NEXT_FIELD -> target.nextField()
+        }
+    }
+
+    /** Tap: one-shot. Second quick tap: lock. Tap while active otherwise: off. */
+    private fun toggle(key: ModifierKey) {
+        val now = clock()
+        val doubleTap = lastTap?.let { it.first == key && now - it.second <= DOUBLE_TAP_MS } == true
+        lastTap = key to now
+        val next = when (state.value.stateOf(key)) {
+            ModifierState.INACTIVE -> ModifierState.LATCHED
+            ModifierState.LATCHED -> if (doubleTap) ModifierState.LOCKED else ModifierState.INACTIVE
+            else -> ModifierState.INACTIVE
+        }
+        mutableState.update {
+            it.copy(
+                modifiers = if (next == ModifierState.INACTIVE) it.modifiers - key else it.modifiers + (key to next),
+            )
+        }
+    }
+
+    private fun releaseLatched() = mutableState.update { s ->
+        s.copy(modifiers = s.modifiers.filterValues { it != ModifierState.LATCHED })
+    }
+
+    private companion object {
+        const val DOUBLE_TAP_MS = 350L
+    }
+}

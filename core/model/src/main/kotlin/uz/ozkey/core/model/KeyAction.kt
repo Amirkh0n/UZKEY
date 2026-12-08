@@ -37,7 +37,7 @@ sealed interface KeyAction {
 
 @Serializable
 enum class SpecialKey {
-    ESCAPE, TAB, HOME, END, INSERT, FORWARD_DELETE, PAGE_UP, PAGE_DOWN, UP, DOWN, LEFT, RIGHT
+    ESCAPE, TAB, HOME, END, INSERT, FORWARD_DELETE, PAGE_UP, PAGE_DOWN, UP, DOWN, LEFT, RIGHT, BACKSPACE
 }
 
 @Serializable

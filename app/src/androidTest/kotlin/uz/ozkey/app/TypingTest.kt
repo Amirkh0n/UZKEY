@@ -1,0 +1,87 @@
+package uz.ozkey.app
+
+import android.accessibilityservice.AccessibilityServiceInfo
+import android.graphics.Rect
+import android.os.ParcelFileDescriptor
+import android.os.SystemClock
+import android.view.accessibility.AccessibilityWindowInfo
+import android.view.inputmethod.InputMethodManager
+import androidx.test.core.app.ActivityScenario
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import org.junit.Assert.assertEquals
+import org.junit.Test
+import org.junit.runner.RunWith
+
+/** Enables the real IME and taps its keys on the screen. */
+@RunWith(AndroidJUnit4::class)
+class TypingTest {
+    private val instrumentation = InstrumentationRegistry.getInstrumentation()
+    private val automation = instrumentation.uiAutomation
+    private val ime = "uz.ozkey.app/uz.ozkey.keyboard.service.OzkeyImeService"
+
+    private fun shell(command: String) {
+        ParcelFileDescriptor.AutoCloseInputStream(automation.executeShellCommand(command)).use { it.readBytes() }
+    }
+
+    private fun keyboardBounds(): Rect? {
+        val window = automation.windows.firstOrNull { it.type == AccessibilityWindowInfo.TYPE_INPUT_METHOD }
+            ?: return null
+        return Rect().also(window::getBoundsInScreen)
+    }
+
+    @Test
+    fun typesUzbekLettersTabAndCtrl() {
+        automation.serviceInfo = automation.serviceInfo.apply {
+            flags = flags or AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS
+        }
+        shell("ime enable $ime")
+        shell("ime set $ime")
+
+        ActivityScenario.launch(TypingTestActivity::class.java).use { scenario ->
+            var bounds: Rect? = null
+            repeat(100) {
+                if (bounds == null || bounds!!.height() < 100) {
+                    scenario.onActivity {
+                        it.getSystemService(InputMethodManager::class.java).showSoftInput(it.field, 0)
+                    }
+                    SystemClock.sleep(200)
+                    bounds = keyboardBounds()
+                }
+            }
+            SystemClock.sleep(1000)
+            val area = checkNotNull(keyboardBounds()) { "keyboard did not appear" }
+
+            val metrics = instrumentation.targetContext.resources.displayMetrics
+            val toolbar = 40 * metrics.density
+            val row = 220 * metrics.density / 4
+            // The navigation bar inset, if any, lies below the rows, so measure from the top.
+            val top = area.bottom - area.height().toFloat()
+            fun tap(x: Float, y: Float) {
+                shell("input tap ${(area.left + x * area.width()).toInt()} ${y.toInt()}")
+                SystemClock.sleep(250)
+            }
+            fun letters(index: Int, x: Float) = tap(x, top + toolbar + row * (index + 0.5f))
+            fun toolbarKey(index: Int) = tap((index + 0.5f) / 7, top + toolbar / 2)
+            fun text(): String {
+                var value = ""
+                SystemClock.sleep(500)
+                scenario.onActivity { value = it.field.text.toString() }
+                return value
+            }
+
+            letters(0, 0.5f / 11) // q
+            letters(0, 10.5f / 11) // ö
+            letters(2, 0.75f / 11) // shift
+            letters(1, 10.5f / 11) // Ş
+            toolbarKey(1) // TAB
+            assertEquals("qöŞ\t", text())
+
+            toolbarKey(2) // CTRL
+            letters(1, 0.5f / 11) // a: select all
+            letters(2, 3.0f / 11) // x replaces the selection
+            assertEquals("x", text())
+        }
+        shell("ime reset")
+    }
+}

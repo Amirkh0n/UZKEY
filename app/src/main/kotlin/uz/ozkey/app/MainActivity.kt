@@ -1,40 +1,85 @@
 package uz.ozkey.app
 
+import android.content.Intent
 import android.os.Bundle
+import android.provider.Settings
+import android.view.inputmethod.InputMethodManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
+import kotlinx.coroutines.launch
 import uz.ozkey.core.design.OzkeyTheme
+import uz.ozkey.core.model.KeyboardSettings
+import uz.ozkey.core.model.SettingsRepository
 
-/** Studio entry point. Shows the honest project status until real screens exist. */
+/** Setup screen: enable the keyboard, select it, try it. */
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
+    @Inject lateinit var repository: SettingsRepository
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
             OzkeyTheme {
                 Surface(Modifier.fillMaxSize()) {
+                    val settings by repository.settings.collectAsState(KeyboardSettings())
+                    val scope = rememberCoroutineScope()
+                    var text by remember { mutableStateOf("") }
                     Column(
-                        modifier = Modifier.safeDrawingPadding().padding(24.dp),
-                        verticalArrangement = Arrangement.Center,
-                        horizontalAlignment = Alignment.CenterHorizontally,
+                        modifier = Modifier.safeDrawingPadding().imePadding()
+                            .verticalScroll(rememberScrollState()).padding(24.dp),
+                        verticalArrangement = Arrangement.spacedBy(16.dp),
                     ) {
                         Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineLarge)
-                        Text(stringResource(R.string.foundation_status))
+                        Button(onClick = { startActivity(Intent(Settings.ACTION_INPUT_METHOD_SETTINGS)) }) {
+                            Text(stringResource(R.string.enable_keyboard))
+                        }
+                        Button(onClick = { getSystemService(InputMethodManager::class.java).showInputMethodPicker() }) {
+                            Text(stringResource(R.string.select_keyboard))
+                        }
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            Text(stringResource(R.string.developer_row), Modifier.weight(1f))
+                            Switch(
+                                checked = settings.developerMode,
+                                onCheckedChange = { on -> scope.launch { repository.update { it.copy(developerMode = on) } } },
+                            )
+                        }
+                        OutlinedTextField(
+                            value = text,
+                            onValueChange = { text = it },
+                            label = { Text(stringResource(R.string.try_here)) },
+                            modifier = Modifier.fillMaxWidth(),
+                            minLines = 3,
+                        )
                     }
                 }
             }

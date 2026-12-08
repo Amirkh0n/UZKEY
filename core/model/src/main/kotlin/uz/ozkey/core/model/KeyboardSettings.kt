@@ -7,7 +7,7 @@ data class KeyboardSettings(
     val heightPortraitDp: Int = 220,
     val heightLandscapeDp: Int = 170,
     val widthPercent: Int = 100,
-    val developerMode: Boolean = false,
+    val developerMode: Boolean = true,
     val autocorrect: Boolean = true,
     val sound: Boolean = false,
     val vibration: Boolean = true,
