@@ -7,6 +7,11 @@ import android.view.inputmethod.InputMethodManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -65,7 +70,14 @@ class MainActivity : ComponentActivity() {
                             .verticalScroll(rememberScrollState()).padding(24.dp),
                         verticalArrangement = Arrangement.spacedBy(16.dp),
                     ) {
-                        Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineLarge)
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Image(
+                                painterResource(R.mipmap.ic_launcher_art),
+                                contentDescription = null,
+                                modifier = Modifier.padding(end = 12.dp).size(64.dp).clip(RoundedCornerShape(16.dp)),
+                            )
+                            Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineLarge)
+                        }
                         Button(onClick = { startActivity(Intent(Settings.ACTION_INPUT_METHOD_SETTINGS)) }) {
                             Text(stringResource(R.string.enable_keyboard))
                         }
