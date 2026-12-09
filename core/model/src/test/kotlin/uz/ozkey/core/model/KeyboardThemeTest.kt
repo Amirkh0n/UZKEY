@@ -12,6 +12,6 @@ class KeyboardThemeTest {
     fun `broken custom theme falls back to the system theme`() {
         val broken = KeyboardTheme.GRAPHITE.copy(key = "red")
         assertEquals(KeyboardTheme.LIGHT, KeyboardTheme.resolve("custom", broken, dark = false))
-        assertEquals(KeyboardTheme.GRAPHITE, KeyboardTheme.resolve("system", null, dark = true))
+        assertEquals(KeyboardTheme.OZKEY, KeyboardTheme.resolve("system", null, dark = true))
     }
 }
