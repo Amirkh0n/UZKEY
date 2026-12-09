@@ -16,8 +16,18 @@ class BuiltinLayoutsTest {
 
     @Test
     fun `letters contain the whole latin alphabet and uzbek letters`() {
-        val typed = layouts.single { it.layer == LayerId.LETTERS }.rows.flatMap { it.keys }
-            .mapNotNull { (it.action as? KeyAction.CommitText)?.text }
+        val typed = typedBy("letters")
         assertTrue(typed.containsAll("abcdefghijklmnopqrstuvwxyzöğşçʼ".map { it.toString() }))
     }
+
+    @Test
+    fun `russian layout covers the cyrillic alphabet`() {
+        val keys = layouts.single { it.id == "letters_ru" }.rows.flatMap { it.keys }
+        val typed = keys.flatMap { listOfNotNull(it.action, it.longPressAction) }
+            .mapNotNull { (it as? KeyAction.CommitText)?.text }
+        assertTrue(typed.containsAll("абвгдеёжзийклмнопрстуфхцчшщъыьэюя".map { it.toString() }))
+    }
+
+    private fun typedBy(id: String) = layouts.single { it.id == id }.rows.flatMap { it.keys }
+        .mapNotNull { (it.action as? KeyAction.CommitText)?.text }
 }
