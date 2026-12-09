@@ -57,6 +57,7 @@
     <string name="add">Qöşiş</string>
     <string name="category">Kategoriya</string>
     <string name="typing_language">Yoziş tili</string>
+    <string name="auto_capitalize">Bosh harf (gap boşida va nuqtadan keyin)</string>
     <string name="autocorrect">Avto-tuzatiş (EN, RU)</string>
     <string name="personal_words">Şaxsiy lug‘at: %1$d</string>
     <string name="show">Körsatiş</string>

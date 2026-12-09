@@ -10,6 +10,8 @@ data class InputPolicy(
     val clipboardHistoryAllowed: Boolean,
     val developerModeAllowed: Boolean,
     val rawTerminal: Boolean = false,
+    /** The field asks for a capital at the start of sentences. */
+    val capSentences: Boolean = false,
 ) {
     companion object {
         /** Used for password fields and whenever the field type is unknown. */

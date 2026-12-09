@@ -252,6 +252,7 @@ class OzkeyImeService : InputMethodService() {
             pairAngleBrackets = profile?.language == "html",
             suggester = suggester?.takeIf { profile == null && !plain },
             autocorrect = settings.autocorrect,
+            autoCapitalize = settings.autoCapitalize,
             onWord = { word -> scope.launch { dictionary.learn(word, settings.activeLanguage) } },
             triggers = snippets.filter { profile == null || it.language == profile.language }
                 .mapNotNull { s -> s.trigger?.let { it to s.content } }.toMap(),

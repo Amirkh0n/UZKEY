@@ -117,6 +117,13 @@ class MainActivity : ComponentActivity() {
                                 onCheckedChange = { on -> scope.launch { repository.update { it.copy(autocorrect = on) } } },
                             )
                         }
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            Text(stringResource(R.string.auto_capitalize), Modifier.weight(1f))
+                            Switch(
+                                checked = settings.autoCapitalize,
+                                onCheckedChange = { on -> scope.launch { repository.update { it.copy(autoCapitalize = on) } } },
+                            )
+                        }
                         listOf(
                             Triple(R.string.swipe_typing, settings.swipeTyping) { on: Boolean ->
                                 scope.launch { repository.update { it.copy(swipeTyping = on) } }

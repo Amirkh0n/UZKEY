@@ -29,6 +29,7 @@ fun policyFor(inputType: Int, imeOptions: Int): InputPolicy {
         learningAllowed = imeOptions and EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING == 0,
         clipboardHistoryAllowed = true,
         developerModeAllowed = true,
+        capSentences = inputType and InputType.TYPE_TEXT_FLAG_CAP_SENTENCES != 0,
     )
 }
 

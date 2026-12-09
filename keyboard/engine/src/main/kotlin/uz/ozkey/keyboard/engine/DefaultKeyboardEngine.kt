@@ -22,13 +22,16 @@ class DefaultKeyboardEngine(private val clock: () -> Long) : KeyboardEngine {
     /** Original and replacement of the correction that Backspace can still undo. */
     private var undo: Pair<String, String>? = null
     private var lastSwipe: String? = null
+    private var autoShift = false
 
     override fun onStartInput(policy: InputPolicy, editor: EditorPort, layer: LayerId) {
         this.editor = editor
         lastTap = null
         undo = null
         lastSwipe = null
+        autoShift = false
         mutableState.value = KeyboardState(layer = layer, policy = policy)
+        applyAutoShift(editor)
     }
 
     override fun onFinishInput() {
@@ -113,6 +116,25 @@ class DefaultKeyboardEngine(private val clock: () -> Long) : KeyboardEngine {
         val suggester = config.suggester?.takeIf { state.value.policy.suggestionsAllowed }
         val words = suggester?.suggest(wordBefore(target)).orEmpty()
         mutableState.update { it.copy(suggestions = words) }
+        applyAutoShift(target)
+    }
+
+    private fun applyAutoShift(target: EditorPort) {
+        val current = state.value.stateOf(ModifierKey.SHIFT)
+        val want = config.autoCapitalize && state.value.policy.capSentences && startsSentence(target.textBeforeCursor(8))
+        if (want && current == ModifierState.INACTIVE) {
+            setModifier(ModifierKey.SHIFT, ModifierState.LATCHED)
+            autoShift = true
+        } else if (!want && autoShift && current == ModifierState.LATCHED) {
+            setModifier(ModifierKey.SHIFT, ModifierState.INACTIVE)
+        }
+        if (!want) autoShift = false
+    }
+
+    private fun startsSentence(before: String): Boolean {
+        if (before.isEmpty() || before.endsWith("\n")) return true
+        val trimmed = before.trimEnd(' ')
+        return trimmed.length < before.length && trimmed.isNotEmpty() && trimmed.last() in ".!?…"
     }
 
     /** Runs before [separator] is typed: autocorrects and learns the word that just ended. */

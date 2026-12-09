@@ -15,6 +15,7 @@ data class KeyboardSettings(
     val keyOpacityPercent: Int = 100,
     val developerMode: Boolean = true,
     val autocorrect: Boolean = true,
+    val autoCapitalize: Boolean = true,
     val sound: Boolean = false,
     val vibration: Boolean = true,
     val oneHandMode: OneHandMode = OneHandMode.OFF,

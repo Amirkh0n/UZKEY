@@ -35,6 +35,21 @@ class DefaultKeyboardEngineTest {
     private val tab = KeyAction.SendKey(SpecialKey.TAB)
 
     @Test
+    fun `shift latches at the start of a sentence`() {
+        val policy = InputPolicy.RESTRICTED.copy(capSentences = true)
+        engine.config = TypingConfig(autoCapitalize = true)
+        before = ""
+        engine.onStartInput(policy, editor)
+        assertEquals(ModifierState.LATCHED, engine.state.value.stateOf(ModifierKey.SHIFT))
+        before = "a"; type("a")
+        assertEquals(ModifierState.INACTIVE, engine.state.value.stateOf(ModifierKey.SHIFT))
+        before = "Salom. "; type(" ")
+        assertEquals(ModifierState.LATCHED, engine.state.value.stateOf(ModifierKey.SHIFT))
+        before = "Salom."; type("x")
+        assertEquals(ModifierState.INACTIVE, engine.state.value.stateOf(ModifierKey.SHIFT))
+    }
+
+    @Test
     fun `shift applies once to uzbek letters`() {
         tap(ModifierKey.SHIFT); type("ö"); type("ş")
         assertEquals(listOf("text:Ö", "text:ş"), log)

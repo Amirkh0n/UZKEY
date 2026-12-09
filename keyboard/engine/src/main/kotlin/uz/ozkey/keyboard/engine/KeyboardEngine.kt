@@ -28,6 +28,8 @@ data class TypingConfig(
     /** Null turns suggestions, autocorrect and learning off (programming profiles). */
     val suggester: Suggester? = null,
     val autocorrect: Boolean = false,
+    /** Shifts the next letter at the start of a field and after . ! ? or a new line. */
+    val autoCapitalize: Boolean = false,
     /** Receives finished words where learning is allowed. */
     val onWord: (String) -> Unit = {},
 )

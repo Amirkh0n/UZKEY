@@ -46,6 +46,7 @@ private object Keys {
     val width = intPreferencesKey("width_percent")
     val developerMode = booleanPreferencesKey("developer_mode")
     val autocorrect = booleanPreferencesKey("autocorrect")
+    val autoCapitalize = booleanPreferencesKey("auto_capitalize")
     val sound = booleanPreferencesKey("sound")
     val vibration = booleanPreferencesKey("vibration")
     val oneHand = stringPreferencesKey("one_hand_mode")
@@ -74,6 +75,7 @@ private fun Preferences.toSettings(): KeyboardSettings {
         widthPercent = this[Keys.width] ?: default.widthPercent,
         developerMode = this[Keys.developerMode] ?: default.developerMode,
         autocorrect = this[Keys.autocorrect] ?: default.autocorrect,
+        autoCapitalize = this[Keys.autoCapitalize] ?: default.autoCapitalize,
         sound = this[Keys.sound] ?: default.sound,
         vibration = this[Keys.vibration] ?: default.vibration,
         oneHandMode = enumOr(this[Keys.oneHand], default.oneHandMode),
@@ -104,6 +106,7 @@ private fun MutablePreferences.write(value: KeyboardSettings) {
     this[Keys.width] = value.widthPercent
     this[Keys.developerMode] = value.developerMode
     this[Keys.autocorrect] = value.autocorrect
+    this[Keys.autoCapitalize] = value.autoCapitalize
     this[Keys.sound] = value.sound
     this[Keys.vibration] = value.vibration
     this[Keys.oneHand] = value.oneHandMode.name
