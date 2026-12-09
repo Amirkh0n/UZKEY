@@ -7,6 +7,10 @@ on:
 permissions:
   contents: read
 
+# Reused task outputs once dropped the Hilt modules of :data, so CI compiles from source.
+env:
+  GRADLE_OPTS: -Dorg.gradle.caching=false
+
 jobs:
   build:
     runs-on: ubuntu-latest
