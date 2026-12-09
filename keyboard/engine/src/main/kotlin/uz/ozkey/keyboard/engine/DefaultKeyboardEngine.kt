@@ -21,11 +21,13 @@ class DefaultKeyboardEngine(private val clock: () -> Long) : KeyboardEngine {
     private var lastTap: Pair<ModifierKey, Long>? = null
     /** Original and replacement of the correction that Backspace can still undo. */
     private var undo: Pair<String, String>? = null
+    private var lastSwipe: String? = null
 
     override fun onStartInput(policy: InputPolicy, editor: EditorPort, layer: LayerId) {
         this.editor = editor
         lastTap = null
         undo = null
+        lastSwipe = null
         mutableState.value = KeyboardState(layer = layer, policy = policy)
     }
 
@@ -49,7 +51,13 @@ class DefaultKeyboardEngine(private val clock: () -> Long) : KeyboardEngine {
         val current = state.value
         val reverting = undo
         undo = null
+        val swiped = lastSwipe
+        lastSwipe = null
         if (action is KeyAction.AcceptSuggestion) {
+            // After a swipe the typed word and its space are replaced.
+            if (swiped != null && target.textBeforeCursor(swiped.length) == swiped) {
+                target.deleteAround(swiped.length, 0)
+            }
             val word = wordBefore(target)
             if (word.isNotEmpty()) target.deleteAround(word.length, 0)
             target.commitText(action.word + " ")
@@ -132,6 +140,19 @@ class DefaultKeyboardEngine(private val clock: () -> Long) : KeyboardEngine {
         // A terminal runs every line it receives, so pasting several lines would execute them.
         if (state.value.policy.rawTerminal && text.any { it == '\n' || it == '\r' }) return
         target.commitText(text)
+    }
+
+    override fun swipe(candidates: List<String>) {
+        val target = editor ?: return
+        if (!state.value.policy.suggestionsAllowed) return
+        val best = candidates.firstOrNull() ?: return
+        val shift = state.value.isActive(ModifierKey.SHIFT)
+        fun cased(w: String) = if (shift) w.replaceFirstChar { it.uppercase(Locale.ROOT) } else w
+        lastSwipe = cased(best) + " "
+        undo = null
+        target.commitText(cased(best) + " ")
+        releaseLatched()
+        mutableState.update { it.copy(suggestions = candidates.drop(1).map(::cased)) }
     }
 
     private fun sendKey(target: EditorPort, key: SpecialKey, modifiers: Set<ModifierKey>) {

@@ -140,3 +140,15 @@ interface UserWordDao {
     @Query("DELETE FROM user_dictionary")
     suspend fun clear()
 }
+
+@Dao
+interface AppRuleDao {
+    @Query("SELECT * FROM app_profile_rules WHERE enabled = 1")
+    fun observe(): Flow<List<AppProfileRuleEntity>>
+
+    @Upsert
+    suspend fun upsert(rule: AppProfileRuleEntity)
+
+    @Query("DELETE FROM app_profile_rules WHERE package_name = :packageName")
+    suspend fun delete(packageName: String)
+}

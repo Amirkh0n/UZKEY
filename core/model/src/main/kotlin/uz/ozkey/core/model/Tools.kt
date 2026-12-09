@@ -66,3 +66,24 @@ interface DictionaryRepository {
         val LANGUAGES = listOf("uz", "en", "ru")
     }
 }
+
+interface AppRuleRepository {
+    /** Package name to profile id. */
+    val rules: Flow<Map<String, Long>>
+
+    /** A null [profileId] removes the rule. */
+    suspend fun set(packageName: String, profileId: Long?)
+}
+
+/** Manual choice in this app wins, then the app's rule, then the globally selected profile. */
+fun selectProfile(
+    packageName: String?,
+    rules: Map<String, Long>,
+    automatic: Boolean,
+    override: Pair<String?, Long?>?,
+    global: Long?,
+): Long? = when {
+    override != null && override.first == packageName -> override.second
+    automatic && packageName in rules -> rules[packageName]
+    else -> global
+}

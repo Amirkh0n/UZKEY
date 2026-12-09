@@ -24,6 +24,9 @@ data class KeyboardSettings(
     val specialLetterPlacement: SpecialLetterPlacement = SpecialLetterPlacement.SEPARATE_KEYS,
     /** Off until the user opts in: clipboard history can hold sensitive text. */
     val clipboardHistory: Boolean = false,
+    val swipeTyping: Boolean = false,
+    /** Applies per-app profile rules. */
+    val appProfiles: Boolean = true,
 ) {
     /** Returns a copy with every number inside its allowed range. */
     fun sanitized(): KeyboardSettings = copy(

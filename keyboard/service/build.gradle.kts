@@ -19,6 +19,7 @@ android {
 dependencies {
     implementation(project(":keyboard:engine"))
     implementation(libs.hilt.android)
+    implementation(libs.androidx.emojipicker)
     ksp(libs.hilt.compiler)
     testImplementation(libs.junit)
 }

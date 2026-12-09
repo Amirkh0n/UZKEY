@@ -9,6 +9,7 @@ import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
 import kotlinx.serialization.json.Json
 import uz.ozkey.core.database.OzkeyDatabase
+import uz.ozkey.core.model.AppRuleRepository
 import uz.ozkey.core.model.ClipboardRepository
 import uz.ozkey.core.model.DictionaryRepository
 import uz.ozkey.core.model.KeyboardLayout
@@ -56,6 +57,10 @@ object DataModule {
     @Singleton
     fun provideDictionaryRepository(@ApplicationContext context: Context, database: OzkeyDatabase): DictionaryRepository =
         RoomDictionaryRepository(database.userWordDao()) { language -> context.asset("dict/$language.txt") }
+
+    @Provides
+    @Singleton
+    fun provideAppRuleRepository(database: OzkeyDatabase): AppRuleRepository = RoomAppRuleRepository(database.appRuleDao())
 
     private fun Context.asset(name: String) = assets.open(name).bufferedReader().use { it.readText() }
 }

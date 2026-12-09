@@ -45,4 +45,7 @@ interface KeyboardEngine {
 
     /** Inserts snippet or clipboard text. Multi-line text is refused in terminals. */
     fun insert(text: String)
+
+    /** Types the best swipe candidate; the others become suggestions that replace it. */
+    fun swipe(candidates: List<String>)
 }

@@ -54,6 +54,8 @@ private object Keys {
     val language = stringPreferencesKey("active_language")
     val specialLetters = stringPreferencesKey("special_letter_placement")
     val clipboardHistory = booleanPreferencesKey("clipboard_history")
+    val swipe = booleanPreferencesKey("swipe_typing")
+    val appProfiles = booleanPreferencesKey("app_profiles")
 }
 
 private fun Preferences.toSettings(): KeyboardSettings {
@@ -80,6 +82,8 @@ private fun Preferences.toSettings(): KeyboardSettings {
         activeLanguage = this[Keys.language] ?: default.activeLanguage,
         specialLetterPlacement = enumOr(this[Keys.specialLetters], default.specialLetterPlacement),
         clipboardHistory = this[Keys.clipboardHistory] ?: default.clipboardHistory,
+        swipeTyping = this[Keys.swipe] ?: default.swipeTyping,
+        appProfiles = this[Keys.appProfiles] ?: default.appProfiles,
     ).sanitized()
 }
 
@@ -108,6 +112,8 @@ private fun MutablePreferences.write(value: KeyboardSettings) {
     this[Keys.language] = value.activeLanguage
     this[Keys.specialLetters] = value.specialLetterPlacement.name
     this[Keys.clipboardHistory] = value.clipboardHistory
+    this[Keys.swipe] = value.swipeTyping
+    this[Keys.appProfiles] = value.appProfiles
 }
 
 private fun <T> MutablePreferences.putOrRemove(key: Preferences.Key<T>, value: T?) {

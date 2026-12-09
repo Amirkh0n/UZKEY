@@ -21,6 +21,9 @@ class Suggester(words: List<String>, private val personal: Map<String, Int>, val
         letters = words.take(3000).flatMap { clean(it).toList() }.distinct()
     }
 
+    /** All words, most frequent first, as swipe candidates. */
+    val ranked: List<String> by lazy { entries.sortedBy { it.rank }.map { clean(it.word) } }
+
     fun isKnown(word: String) = clean(word) in byWord
 
     /** Completions of [typed]. "ozbek" and the old spelling "o'zbek" both find "özbek". */

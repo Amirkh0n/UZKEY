@@ -4,4 +4,7 @@
     <string name="everyday">Kundalik</string>
     <string name="clear">Tozalaş</string>
     <string name="empty">Böş</string>
+    <string name="one_hand_left">Bir qöl: çapda</string>
+    <string name="one_hand_right">Bir qöl: öngda</string>
+    <string name="one_hand_off">Töliq kenglik</string>
 </resources>

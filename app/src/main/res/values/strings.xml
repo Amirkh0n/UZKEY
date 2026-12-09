@@ -60,4 +60,6 @@
     <string name="autocorrect">Avto-tuzatiş (EN, RU)</string>
     <string name="personal_words">Şaxsiy lug‘at: %1$d</string>
     <string name="show">Körsatiş</string>
+    <string name="swipe_typing">Swipe yoziş (sinov)</string>
+    <string name="app_profiles">Ilovaga qarab profil (☰ da uzoq bosib belgilang)</string>
 </resources>

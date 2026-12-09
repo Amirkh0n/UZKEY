@@ -19,7 +19,10 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
+import uz.ozkey.core.model.AppRuleRepository
 import uz.ozkey.core.model.ClipItem
+import uz.ozkey.core.model.OneHandMode
+import uz.ozkey.core.model.selectProfile
 import uz.ozkey.core.model.ClipboardRepository
 import uz.ozkey.core.model.CodeSnippet
 import uz.ozkey.core.model.DictionaryRepository
@@ -37,6 +40,7 @@ import uz.ozkey.core.model.SettingsRepository
 import uz.ozkey.core.model.ThemeRepository
 import uz.ozkey.keyboard.engine.DefaultKeyboardEngine
 import uz.ozkey.keyboard.engine.Suggester
+import uz.ozkey.keyboard.engine.SwipeRecognizer
 import uz.ozkey.keyboard.engine.TypingConfig
 
 @AndroidEntryPoint
@@ -49,11 +53,15 @@ class OzkeyImeService : InputMethodService() {
     @Inject lateinit var snippetRepository: SnippetRepository
     @Inject lateinit var clipboardRepository: ClipboardRepository
     @Inject lateinit var dictionary: DictionaryRepository
+    @Inject lateinit var appRules: AppRuleRepository
 
     private val scope = MainScope()
     private val engine = DefaultKeyboardEngine(SystemClock::uptimeMillis)
     private var view: KeyboardView? = null
     private var suggester: Suggester? = null
+    private var rules = emptyMap<String, Long>()
+    private var override: Pair<String?, Long?>? = null
+    private var appPackage: String? = null
     private var suggesterLanguage: String? = null
     private var suggesterJob: Job? = null
     private var root: FrameLayout? = null
@@ -73,6 +81,7 @@ class OzkeyImeService : InputMethodService() {
         profileRepository.profiles.onEach { profiles = it; applySettings() }.launchIn(scope)
         snippetRepository.search("").onEach { snippets = it; applySettings() }.launchIn(scope)
         clipboardRepository.items.onEach { clips = it }.launchIn(scope)
+        appRules.rules.onEach { rules = it; applySettings() }.launchIn(scope)
         engine.state.onEach { view?.state = it }.launchIn(scope)
     }
 
@@ -122,7 +131,10 @@ class OzkeyImeService : InputMethodService() {
         }
     }
 
-    private fun profile() = profiles.firstOrNull { it.id == settings.activeProfileId }
+    private fun profile(): Profile? {
+        val id = selectProfile(appPackage, rules, settings.appProfiles, override, settings.activeProfileId)
+        return profiles.firstOrNull { it.id == id }
+    }
 
     private fun showPanel(panel: Panel) {
         val frame = root ?: return
@@ -144,10 +156,21 @@ class OzkeyImeService : InputMethodService() {
                 }
             }
             Panel.PROFILES -> (listOf<Profile?>(null) + profiles).map { p ->
+                // Tap switches now; long press also makes it the rule for this app.
                 PanelEntry(p?.name ?: getString(R.string.everyday), {
+                    override = appPackage to p?.id
                     scope.launch { repository.update { it.copy(activeProfileId = p?.id) } }
+                    applySettings()
+                }, {
+                    override = null
+                    appPackage?.let { name -> scope.launch { appRules.set(name, p?.id) } }
                 })
-            }
+            } + listOf(
+                oneHand(R.string.one_hand_left, OneHandMode.LEFT, 80),
+                oneHand(R.string.one_hand_right, OneHandMode.RIGHT, 80),
+                oneHand(R.string.one_hand_off, OneHandMode.OFF, 100),
+            )
+            Panel.EMOJI -> emptyList()
         }
         val clear = if (panel == Panel.CLIPBOARD) {
             PanelEntry(getString(R.string.clear), { scope.launch { clipboardRepository.clear() } })
@@ -156,9 +179,20 @@ class OzkeyImeService : InputMethodService() {
         }
         closePanel()
         val style = KeyboardStyle.from(settings, customTheme, resources.configuration)
-        frame.addView(panelView(this, entries, clear, style.theme, ::closePanel), frame.width, keyboard.height)
+        val content = if (panel == Panel.EMOJI) {
+            emojiView(this, style.theme, engine::insert, ::closePanel)
+        } else {
+            panelView(this, entries, clear, style.theme, ::closePanel)
+        }
+        // The emoji grid needs more room than a short keyboard offers.
+        val height = if (panel == Panel.EMOJI) maxOf(keyboard.height, (300 * resources.displayMetrics.density).toInt()) else keyboard.height
+        frame.addView(content, frame.width, height)
         keyboard.visibility = View.INVISIBLE
     }
+
+    private fun oneHand(title: Int, mode: OneHandMode, width: Int) = PanelEntry(getString(title), {
+        scope.launch { repository.update { it.copy(oneHandMode = mode, widthPercent = width) } }
+    })
 
     private fun closePanel() {
         val frame = root ?: return
@@ -178,6 +212,8 @@ class OzkeyImeService : InputMethodService() {
 
     override fun onStartInputView(info: EditorInfo, restarting: Boolean) {
         super.onStartInputView(info, restarting)
+        if (info.packageName != appPackage) override = null
+        appPackage = info.packageName
         engine.onStartInput(
             policyFor(info.inputType, info.imeOptions),
             InputConnectionEditor({ currentInputConnection }, info),
@@ -220,6 +256,16 @@ class OzkeyImeService : InputMethodService() {
             triggers = snippets.filter { profile == null || it.language == profile.language }
                 .mapNotNull { s -> s.trigger?.let { it to s.content } }.toMap(),
         )
+        view?.onSwipe = if (settings.swipeTyping && engine.config.suggester != null &&
+            engine.state.value.policy.suggestionsAllowed
+        ) {
+            { trace, keys, width ->
+                val words = engine.config.suggester?.ranked.orEmpty()
+                engine.swipe(SwipeRecognizer.recognize(trace, keys, width, words))
+            }
+        } else {
+            null
+        }
         view?.profileRow = if (settings.developerMode) profileKeys(profile) else emptyList()
         view?.style = KeyboardStyle.from(settings, customTheme, resources.configuration)
     }

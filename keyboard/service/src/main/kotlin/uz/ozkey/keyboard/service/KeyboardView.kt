@@ -24,6 +24,7 @@ import uz.ozkey.core.model.ModifierState
 import uz.ozkey.core.model.OneHandMode
 import uz.ozkey.core.model.SpecialKey
 import uz.ozkey.keyboard.engine.KeyboardState
+import uz.ozkey.keyboard.engine.Point
 import uz.ozkey.keyboard.engine.fnKey
 
 /** Draws the whole keyboard on one canvas. TalkBack support is not implemented yet. */
@@ -36,7 +37,14 @@ class KeyboardView(
 ) : View(context) {
 
     private class Cell(val key: KeyConfig, val bounds: RectF)
-    private class Touch(val cell: Cell, var consumed: Boolean = false, var timer: Runnable? = null)
+    private class Touch(val cell: Cell, var consumed: Boolean = false, var timer: Runnable? = null) {
+        var anchorX = 0f
+        var trace: MutableList<Point>? = null
+        var swiping = false
+    }
+
+    /** Letter centres and key width accompany the trace so the caller can recognise the word. */
+    var onSwipe: ((List<Point>, Map<Char, Point>, Float) -> Unit)? = null
 
     private val density = resources.displayMetrics.density
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER }
@@ -206,15 +214,47 @@ class KeyboardView(
                 val y = event.getY(index)
                 val cell = cells.firstOrNull { it.bounds.contains(x, y) && it.key.enabled } ?: return true
                 val touch = Touch(cell)
+                touch.anchorX = x
+                if (onSwipe != null && cell.letter() != null && event.pointerCount == 1) {
+                    touch.trace = mutableListOf(Point(x, y))
+                }
                 touches[id] = touch
                 onPress(this)
                 schedule(touch)
+            }
+            MotionEvent.ACTION_MOVE -> for (i in 0 until event.pointerCount) {
+                touches[event.getPointerId(i)]?.let { move(it, event.getX(i), event.getY(i)) }
             }
             MotionEvent.ACTION_UP, MotionEvent.ACTION_POINTER_UP -> touches.remove(id)?.let(::release)
             MotionEvent.ACTION_CANCEL -> cancelTouches()
         }
         invalidate()
         return true
+    }
+
+    private fun Cell.letter() = (key.action as? KeyAction.CommitText)?.text?.singleOrNull()?.takeIf(Char::isLetter)
+
+    private fun move(touch: Touch, x: Float, y: Float) {
+        // Sliding along the space bar moves the cursor.
+        if ((touch.cell.key.action as? KeyAction.CommitText)?.text == " ") {
+            val step = 14 * density
+            while (kotlin.math.abs(x - touch.anchorX) >= step) {
+                val right = x > touch.anchorX
+                touch.anchorX += if (right) step else -step
+                touch.consumed = true
+                onKey(KeyAction.SendKey(if (right) SpecialKey.RIGHT else SpecialKey.LEFT))
+            }
+            return
+        }
+        val trace = touch.trace ?: return
+        trace += Point(x, y)
+        if (!touch.swiping && !touch.cell.bounds.contains(x, y) &&
+            kotlin.math.abs(x - touch.cell.bounds.centerX()) + kotlin.math.abs(y - touch.cell.bounds.centerY()) >
+            touch.cell.bounds.width() * 1.2f
+        ) {
+            touch.swiping = true
+            touch.timer?.let(::removeCallbacks)
+        }
     }
 
     private fun schedule(touch: Touch) {
@@ -242,6 +282,13 @@ class KeyboardView(
 
     private fun release(touch: Touch) {
         touch.timer?.let(::removeCallbacks)
+        val trace = touch.trace
+        if (touch.swiping && trace != null && !touch.consumed) {
+            touch.consumed = true
+            val letters = cells.mapNotNull { c -> c.letter()?.let { it to Point(c.bounds.centerX(), c.bounds.centerY()) } }
+            onSwipe?.invoke(trace, letters.toMap(), touch.cell.bounds.width())
+            return
+        }
         if (!touch.consumed) {
             touch.consumed = true
             onKey(touch.cell.key.action)

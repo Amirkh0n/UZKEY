@@ -105,6 +105,21 @@ class MainActivity : ComponentActivity() {
                                 onCheckedChange = { on -> scope.launch { repository.update { it.copy(autocorrect = on) } } },
                             )
                         }
+                        listOf(
+                            Triple(R.string.swipe_typing, settings.swipeTyping) { on: Boolean ->
+                                scope.launch { repository.update { it.copy(swipeTyping = on) } }
+                                Unit
+                            },
+                            Triple(R.string.app_profiles, settings.appProfiles) { on: Boolean ->
+                                scope.launch { repository.update { it.copy(appProfiles = on) } }
+                                Unit
+                            },
+                        ).forEach { (label, checked, change) ->
+                            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                Text(stringResource(label), Modifier.weight(1f))
+                                Switch(checked = checked, onCheckedChange = change)
+                            }
+                        }
                         Text(stringResource(R.string.tab_mode))
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             TabMode.entries.forEach { mode ->

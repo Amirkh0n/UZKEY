@@ -28,6 +28,7 @@ abstract class OzkeyDatabase : RoomDatabase() {
     abstract fun profileDao(): ProfileDao
     abstract fun snippetDao(): SnippetDao
     abstract fun themeDao(): ThemeDao
+    abstract fun appRuleDao(): AppRuleDao
     abstract fun userWordDao(): UserWordDao
     abstract fun clipboardDao(): ClipboardDao
 }

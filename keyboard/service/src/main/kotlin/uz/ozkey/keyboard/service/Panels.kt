@@ -2,6 +2,8 @@ package uz.ozkey.keyboard.service
 
 import android.content.Context
 import android.graphics.Color
+import android.view.ContextThemeWrapper
+import androidx.emoji2.emojipicker.EmojiPickerView
 import android.view.View
 import android.widget.LinearLayout
 import android.widget.ScrollView
@@ -19,6 +21,7 @@ internal fun profileKeys(profile: Profile?): List<KeyConfig> {
         panel("p-profile", "☰", Panel.PROFILES),
         panel("p-snippets", "{ }", Panel.SNIPPETS),
         panel("p-clipboard", "📋", Panel.CLIPBOARD),
+        panel("p-emoji", "☺", Panel.EMOJI),
     ) + profile?.quickKeys.orEmpty().mapIndexed { i, word ->
         KeyConfig("q$i", word, KeyAction.CommitText(word), widthWeight = 1.2f)
     }
@@ -62,3 +65,31 @@ internal fun panelView(
 /** While a word is being typed, its completions take the place of the profile row. */
 internal fun suggestionKeys(words: List<String>): List<KeyConfig> =
     words.mapIndexed { i, word -> KeyConfig("w$i", word, KeyAction.AcceptSuggestion(word)) }
+
+/** The AndroidX picker: categories, recently used and skin tones. It has no search. */
+internal fun emojiView(context: Context, theme: KeyboardTheme, pick: (String) -> Unit, close: () -> Unit): View {
+    val dark = Color.luminance(Color.parseColor(theme.background)) < 0.5f
+    val themed = ContextThemeWrapper(
+        context,
+        if (dark) android.R.style.Theme_DeviceDefault else android.R.style.Theme_DeviceDefault_Light,
+    )
+    return LinearLayout(context).apply {
+        orientation = LinearLayout.VERTICAL
+        setBackgroundColor(Color.parseColor(theme.background))
+        val padding = (8 * context.resources.displayMetrics.density).toInt()
+        addView(
+            TextView(context).apply {
+                text = "← ABC"
+                textSize = 16f
+                setTextColor(Color.parseColor(theme.specialText))
+                setPadding(padding * 2, padding, padding * 2, padding)
+                setOnClickListener { close() }
+            },
+        )
+        addView(
+            EmojiPickerView(themed).apply { setOnEmojiPickedListener { pick(it.emoji) } },
+            LinearLayout.LayoutParams.MATCH_PARENT,
+            LinearLayout.LayoutParams.MATCH_PARENT,
+        )
+    }
+}
