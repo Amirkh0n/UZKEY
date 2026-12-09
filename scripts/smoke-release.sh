@@ -10,7 +10,9 @@ adb logcat -c || true # not supported on every old emulator
 adb shell am start -W -n uz.ozkey.app/.MainActivity
 sleep 3
 # The try-it field is at the bottom of the setup screen: scroll there and tap it.
-for _ in 1 2 3; do adb shell input swipe 300 900 300 200 150; sleep 1; done
+size=$(adb shell wm size | tail -1 | grep -o "[0-9]*x[0-9]*")
+width=${size%x*} height=${size#*x}
+for _ in 1 2 3 4 5 6; do adb shell input swipe $((width / 2)) $((height * 3 / 4)) $((width / 2)) $((height / 4)) 150; sleep 1; done
 adb shell uiautomator dump /sdcard/ui.xml
 bounds=$(adb shell cat /sdcard/ui.xml | tr '>' '\n' | grep 'class="android.widget.EditText"' |
     sed -n 's/.*bounds="\[\([0-9]*\),\([0-9]*\)\]\[\([0-9]*\),\([0-9]*\)\]".*/\1 \2 \3 \4/p' | head -1)
