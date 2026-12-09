@@ -52,7 +52,7 @@ sealed interface KeyAction {
 }
 
 @Serializable
-enum class Panel { SNIPPETS, CLIPBOARD, PROFILES, EMOJI }
+enum class Panel { SNIPPETS, CLIPBOARD, PROFILES, EMOJI, EDIT, DEV_ROW, VOICE, SETTINGS }
 
 @Serializable
 enum class SpecialKey {

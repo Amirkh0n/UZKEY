@@ -1,6 +1,9 @@
 package uz.ozkey.keyboard.service
 
 import android.content.ClipboardManager
+import android.content.Intent
+import android.os.Build
+import android.view.inputmethod.InputMethodManager
 import android.inputmethodservice.InputMethodService
 import android.media.AudioManager
 import android.os.SystemClock
@@ -98,7 +101,14 @@ class OzkeyImeService : InputMethodService() {
 
     private fun onKey(action: KeyAction) {
         when (action) {
-            is KeyAction.OpenPanel -> showPanel(action.panel)
+            is KeyAction.OpenPanel -> when (action.panel) {
+                Panel.DEV_ROW -> scope.launch { repository.update { it.copy(developerMode = !it.developerMode) } }
+                Panel.SETTINGS -> startActivity(
+                    Intent().setClassName(packageName, "uz.ozkey.app.MainActivity").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                )
+                Panel.VOICE -> switchToVoice()
+                else -> showPanel(action.panel)
+            }
             KeyAction.NextLanguage -> {
                 val all = DictionaryRepository.LANGUAGES
                 val next = all[(all.indexOf(settings.activeLanguage) + 1) % all.size]
@@ -170,7 +180,15 @@ class OzkeyImeService : InputMethodService() {
                 oneHand(R.string.one_hand_right, OneHandMode.RIGHT, 80),
                 oneHand(R.string.one_hand_off, OneHandMode.OFF, 100),
             )
-            Panel.EMOJI -> emptyList()
+            Panel.EDIT -> listOf(
+                R.string.select_all to android.R.id.selectAll,
+                R.string.copy to android.R.id.copy,
+                R.string.cut to android.R.id.cut,
+                R.string.paste to android.R.id.paste,
+            ).map { (title, id) ->
+                PanelEntry(getString(title), { currentInputConnection?.performContextMenuAction(id); closePanel() })
+            }
+            Panel.EMOJI, Panel.DEV_ROW, Panel.VOICE, Panel.SETTINGS -> emptyList()
         }
         val clear = if (panel == Panel.CLIPBOARD) {
             PanelEntry(getString(R.string.clear), { scope.launch { clipboardRepository.clear() } })
@@ -188,6 +206,23 @@ class OzkeyImeService : InputMethodService() {
         val height = if (panel == Panel.EMOJI) maxOf(keyboard.height, (300 * resources.displayMetrics.density).toInt()) else keyboard.height
         frame.addView(content, frame.width, height)
         keyboard.visibility = View.INVISIBLE
+    }
+
+    /** The enabled input method that offers a voice subtype, if any. */
+    private fun voiceIme() = getSystemService(InputMethodManager::class.java)?.enabledInputMethodList
+        ?.firstOrNull { ime ->
+            ime.packageName != packageName &&
+                (0 until ime.subtypeCount).any { ime.getSubtypeAt(it).mode.equals("voice", ignoreCase = true) }
+        }
+
+    private fun switchToVoice() {
+        val id = voiceIme()?.id ?: return
+        if (Build.VERSION.SDK_INT >= 28) {
+            switchInputMethod(id)
+        } else {
+            @Suppress("DEPRECATION")
+            getSystemService(InputMethodManager::class.java)?.setInputMethod(window.window?.attributes?.token, id)
+        }
     }
 
     private fun oneHand(title: Int, mode: OneHandMode, width: Int) = PanelEntry(getString(title), {
@@ -267,7 +302,8 @@ class OzkeyImeService : InputMethodService() {
         } else {
             null
         }
-        view?.profileRow = if (settings.developerMode) profileKeys(profile) else emptyList()
+        view?.profileRow = profileKeys(profile, voice = voiceIme() != null)
+        view?.spaceLabel = settings.activeLanguage.uppercase()
         view?.style = KeyboardStyle.from(settings, customTheme, resources.configuration)
     }
 

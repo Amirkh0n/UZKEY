@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="ime_name">ÖZKEY</string>
+    <string name="select_all">Hammasini tanlaş</string>
+    <string name="copy">Nusxa olış</string>
+    <string name="cut">Kesış</string>
+    <string name="paste">Qöyış</string>
     <string name="everyday">Kundalik</string>
     <string name="clear">Tozalaş</string>
     <string name="empty">Böş</string>

@@ -65,6 +65,9 @@ class KeyboardView(
         }
 
     /** Panel buttons and the active profile's words; null hides the row. */
+    var spaceLabel: String = ""
+        set(value) { field = value; invalidate() }
+
     var profileRow: List<KeyConfig>? = null
         set(value) { field = value; cancelTouches(); requestLayout(); layoutCells(); invalidate() }
 
@@ -208,6 +211,7 @@ class KeyboardView(
         if (special != null && state.isActive(ModifierKey.FN)) {
             fnKey(special)?.let { return FN_LABELS.getValue(it) }
         }
+        if (key.id == " " && spaceLabel.isNotEmpty()) return spaceLabel
         val upper = state.isActive(ModifierKey.SHIFT) && key.action is KeyAction.CommitText && key.label.length == 1
         return if (upper) key.label.uppercase(Locale.ROOT) else key.label
     }

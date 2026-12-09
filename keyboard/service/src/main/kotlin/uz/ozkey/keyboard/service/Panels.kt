@@ -14,14 +14,19 @@ import uz.ozkey.core.model.Panel
 import uz.ozkey.core.model.Profile
 import uz.ozkey.core.model.KeyboardTheme
 
-/** The row above the keyboard: three panel buttons followed by the profile's words. */
-internal fun profileKeys(profile: Profile?): List<KeyConfig> {
-    fun panel(id: String, label: String, panel: Panel) = KeyConfig(id, label, KeyAction.OpenPanel(panel))
-    return listOf(
-        panel("p-profile", "☰", Panel.PROFILES),
+/** The toolbar above the keys: profile chip, panels, tools, then the profile's quick words. */
+internal fun profileKeys(profile: Profile?, voice: Boolean = false): List<KeyConfig> {
+    fun panel(id: String, label: String, panel: Panel, weight: Float = 1f) =
+        KeyConfig(id, label, KeyAction.OpenPanel(panel), widthWeight = weight)
+    return listOfNotNull(
+        panel("p-profile", "</> ${profile?.name ?: "Kundalik"} ▾", Panel.PROFILES, 3f),
         panel("p-snippets", "{ }", Panel.SNIPPETS),
         panel("p-clipboard", "📋", Panel.CLIPBOARD),
         panel("p-emoji", "☺", Panel.EMOJI),
+        panel("p-edit", "✂", Panel.EDIT),
+        panel("p-dev", ">_", Panel.DEV_ROW),
+        panel("p-voice", "🎤", Panel.VOICE).takeIf { voice },
+        panel("p-settings", "⚙", Panel.SETTINGS),
     ) + profile?.quickKeys.orEmpty().mapIndexed { i, word ->
         KeyConfig("q$i", word, KeyAction.CommitText(word), widthWeight = 1.2f)
     }
