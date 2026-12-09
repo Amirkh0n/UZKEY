@@ -9,8 +9,14 @@ adb shell ime set $ime
 adb logcat -c || true # not supported on every old emulator
 adb shell am start -W -n uz.ozkey.app/.MainActivity
 sleep 3
-# A search field in system settings brings the keyboard up.
-adb shell am start -W -a android.settings.APP_SEARCH_SETTINGS
+# The try-it field is at the bottom of the setup screen: scroll there and tap it.
+for _ in 1 2 3; do adb shell input swipe 300 900 300 200 150; sleep 1; done
+adb shell uiautomator dump /sdcard/ui.xml
+bounds=$(adb shell cat /sdcard/ui.xml | tr '>' '\n' | grep 'class="android.widget.EditText"' |
+    sed -n 's/.*bounds="\[\([0-9]*\),\([0-9]*\)\]\[\([0-9]*\),\([0-9]*\)\]".*/\1 \2 \3 \4/p' | head -1)
+[ -n "$bounds" ] || { echo "text field not found"; exit 1; }
+set -- $bounds
+adb shell input tap $((($1 + $3) / 2)) $((($2 + $4) / 2))
 sleep 8
 if adb logcat -d -s AndroidRuntime:E | grep -q "uz.ozkey"; then
     adb logcat -d -s AndroidRuntime:E | tail -60
