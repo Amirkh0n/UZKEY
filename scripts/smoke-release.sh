@@ -6,7 +6,7 @@ ime=uz.ozkey.app/uz.ozkey.keyboard.service.OzkeyImeService
 adb shell settings put secure show_ime_with_hard_keyboard 1
 adb shell ime enable $ime
 adb shell ime set $ime
-adb logcat -c
+adb logcat -c || true # not supported on every old emulator
 adb shell am start -W -n uz.ozkey.app/.MainActivity
 sleep 3
 # A search field in system settings brings the keyboard up.
