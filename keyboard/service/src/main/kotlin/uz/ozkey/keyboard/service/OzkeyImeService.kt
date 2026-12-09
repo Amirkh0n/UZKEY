@@ -10,7 +10,11 @@ import android.view.inputmethod.EditorInfo
 import android.widget.FrameLayout
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
@@ -18,6 +22,7 @@ import kotlinx.coroutines.launch
 import uz.ozkey.core.model.ClipItem
 import uz.ozkey.core.model.ClipboardRepository
 import uz.ozkey.core.model.CodeSnippet
+import uz.ozkey.core.model.DictionaryRepository
 import uz.ozkey.core.model.KeyAction
 import uz.ozkey.core.model.Panel
 import uz.ozkey.core.model.Profile
@@ -31,6 +36,7 @@ import uz.ozkey.core.model.LayoutRepository
 import uz.ozkey.core.model.SettingsRepository
 import uz.ozkey.core.model.ThemeRepository
 import uz.ozkey.keyboard.engine.DefaultKeyboardEngine
+import uz.ozkey.keyboard.engine.Suggester
 import uz.ozkey.keyboard.engine.TypingConfig
 
 @AndroidEntryPoint
@@ -42,10 +48,14 @@ class OzkeyImeService : InputMethodService() {
     @Inject lateinit var profileRepository: ProfileRepository
     @Inject lateinit var snippetRepository: SnippetRepository
     @Inject lateinit var clipboardRepository: ClipboardRepository
+    @Inject lateinit var dictionary: DictionaryRepository
 
     private val scope = MainScope()
     private val engine = DefaultKeyboardEngine(SystemClock::uptimeMillis)
     private var view: KeyboardView? = null
+    private var suggester: Suggester? = null
+    private var suggesterLanguage: String? = null
+    private var suggesterJob: Job? = null
     private var root: FrameLayout? = null
     private var profiles = emptyList<Profile>()
     private var snippets = emptyList<CodeSnippet>()
@@ -57,8 +67,8 @@ class OzkeyImeService : InputMethodService() {
 
     override fun onCreate() {
         super.onCreate()
-        repository.settings.onEach { settings = it; applySettings() }.launchIn(scope)
-        layoutRepository.layouts.onEach { layouts = it; view?.layouts = it }.launchIn(scope)
+        repository.settings.onEach { settings = it; loadSuggester(); view?.layouts = shownLayouts(); applySettings() }.launchIn(scope)
+        layoutRepository.layouts.onEach { layouts = it; view?.layouts = shownLayouts() }.launchIn(scope)
         themeRepository.custom.onEach { customTheme = it; applySettings() }.launchIn(scope)
         profileRepository.profiles.onEach { profiles = it; applySettings() }.launchIn(scope)
         snippetRepository.search("").onEach { snippets = it; applySettings() }.launchIn(scope)
@@ -69,7 +79,7 @@ class OzkeyImeService : InputMethodService() {
     override fun onCreateInputView(): View =
         FrameLayout(this).also { frame ->
         root = frame
-        KeyboardView(this, layouts ?: layoutRepository.builtin, ::onKey, ::feedback).also {
+        KeyboardView(this, shownLayouts(), ::onKey, ::feedback).also {
             view = it
             it.state = engine.state.value
             applySettings()
@@ -78,7 +88,38 @@ class OzkeyImeService : InputMethodService() {
     }
 
     private fun onKey(action: KeyAction) {
-        if (action is KeyAction.OpenPanel) showPanel(action.panel) else engine.dispatch(action)
+        when (action) {
+            is KeyAction.OpenPanel -> showPanel(action.panel)
+            KeyAction.NextLanguage -> {
+                val all = DictionaryRepository.LANGUAGES
+                val next = all[(all.indexOf(settings.activeLanguage) + 1) % all.size]
+                scope.launch { repository.update { it.copy(activeLanguage = next) } }
+            }
+            else -> engine.dispatch(action)
+        }
+    }
+
+    private fun shownLayouts(): Map<LayerId, KeyboardLayout> {
+        val base = layouts ?: layoutRepository.builtin
+        return if (settings.activeLanguage == "ru") base + (LayerId.LETTERS to layoutRepository.russian) else base
+    }
+
+    private fun loadSuggester() {
+        val language = settings.activeLanguage
+        if (language == suggesterLanguage) return
+        suggesterLanguage = language
+        suggester = null
+        suggesterJob?.cancel()
+        suggesterJob = scope.launch {
+            val words = dictionary.words(language)
+            dictionary.personal(language).collectLatest { own ->
+                // The Uzbek list is too small to judge what is a typo.
+                suggester = withContext(Dispatchers.Default) {
+                    Suggester(words, own.associate { it.word to it.frequency }, language != "uz")
+                }
+                applySettings()
+            }
+        }
     }
 
     private fun profile() = profiles.firstOrNull { it.id == settings.activeProfileId }
@@ -173,10 +214,13 @@ class OzkeyImeService : InputMethodService() {
             indentSize = settings.indentSize,
             autoPairing = profile?.autoPairing == true && !plain,
             pairAngleBrackets = profile?.language == "html",
+            suggester = suggester?.takeIf { profile == null && !plain },
+            autocorrect = settings.autocorrect,
+            onWord = { word -> scope.launch { dictionary.learn(word, settings.activeLanguage) } },
             triggers = snippets.filter { profile == null || it.language == profile.language }
                 .mapNotNull { s -> s.trigger?.let { it to s.content } }.toMap(),
         )
-        view?.profileRow = if (settings.developerMode) profileKeys(profile) else null
+        view?.profileRow = if (settings.developerMode) profileKeys(profile) else emptyList()
         view?.style = KeyboardStyle.from(settings, customTheme, resources.configuration)
     }
 

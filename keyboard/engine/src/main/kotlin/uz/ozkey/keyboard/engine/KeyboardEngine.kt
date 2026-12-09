@@ -12,6 +12,7 @@ data class KeyboardState(
     val layer: LayerId = LayerId.LETTERS,
     val modifiers: Map<ModifierKey, ModifierState> = emptyMap(),
     val policy: InputPolicy = InputPolicy.RESTRICTED,
+    val suggestions: List<String> = emptyList(),
 ) {
     fun stateOf(key: ModifierKey) = modifiers[key] ?: ModifierState.INACTIVE
     fun isActive(key: ModifierKey) = stateOf(key) != ModifierState.INACTIVE
@@ -24,6 +25,11 @@ data class TypingConfig(
     val pairAngleBrackets: Boolean = false,
     /** Trigger word to snippet content; the word expands when TAB follows it. */
     val triggers: Map<String, String> = emptyMap(),
+    /** Null turns suggestions, autocorrect and learning off (programming profiles). */
+    val suggester: Suggester? = null,
+    val autocorrect: Boolean = false,
+    /** Receives finished words where learning is allowed. */
+    val onWord: (String) -> Unit = {},
 )
 
 interface KeyboardEngine {

@@ -19,10 +19,13 @@ class DefaultKeyboardEngine(private val clock: () -> Long) : KeyboardEngine {
 
     private var editor: EditorPort? = null
     private var lastTap: Pair<ModifierKey, Long>? = null
+    /** Original and replacement of the correction that Backspace can still undo. */
+    private var undo: Pair<String, String>? = null
 
     override fun onStartInput(policy: InputPolicy, editor: EditorPort, layer: LayerId) {
         this.editor = editor
         lastTap = null
+        undo = null
         mutableState.value = KeyboardState(layer = layer, policy = policy)
     }
 
@@ -44,6 +47,16 @@ class DefaultKeyboardEngine(private val clock: () -> Long) : KeyboardEngine {
         }
         val target = editor ?: return
         val current = state.value
+        val reverting = undo
+        undo = null
+        if (action is KeyAction.AcceptSuggestion) {
+            val word = wordBefore(target)
+            if (word.isNotEmpty()) target.deleteAround(word.length, 0)
+            target.commitText(action.word + " ")
+            learn(action.word)
+            refresh(target)
+            return
+        }
         // FN only remaps keys inside the keyboard; it is never sent to the app.
         val fn = current.isActive(ModifierKey.FN)
         val modifiers = current.modifiers.keys - ModifierKey.FN
@@ -58,6 +71,7 @@ class DefaultKeyboardEngine(private val clock: () -> Long) : KeyboardEngine {
             } else {
                 val shift = current.isActive(ModifierKey.SHIFT)
                 val text = if (shift) action.text.uppercase(Locale.ROOT) else action.text
+                if (text.length == 1 && text[0] in SEPARATORS) finishWord(target, text)
                 if (!config.autoPairing || !AutoPair.type(target, text, config.pairAngleBrackets)) {
                     target.commitText(text)
                 }
@@ -67,14 +81,50 @@ class DefaultKeyboardEngine(private val clock: () -> Long) : KeyboardEngine {
                 target.sendKey(SpecialKey.FORWARD_DELETE, modifiers)
             } else if (chord) {
                 target.sendKey(SpecialKey.BACKSPACE, modifiers)
+            } else if (reverting != null && target.textBeforeCursor(reverting.second.length) == reverting.second) {
+                target.deleteAround(reverting.second.length, 0)
+                target.commitText(reverting.first)
             } else if (!config.autoPairing || !AutoPair.backspace(target, config.pairAngleBrackets)) {
                 target.deleteBeforeCursor()
             }
-            KeyAction.Enter -> target.performEnter()
+            KeyAction.Enter -> {
+                finishWord(target, "")
+                target.performEnter()
+            }
             is KeyAction.ToggleModifier, is KeyAction.LockModifier, is KeyAction.SwitchLayer,
-            is KeyAction.OpenPanel -> Unit
+            is KeyAction.OpenPanel, KeyAction.NextLanguage, is KeyAction.AcceptSuggestion -> Unit
         }
         releaseLatched()
+        refresh(target)
+    }
+
+    private fun wordBefore(target: EditorPort) =
+        target.textBeforeCursor(48).takeLastWhile { it.isLetter() || it in WORD_MARKS }
+
+    private fun refresh(target: EditorPort) {
+        val suggester = config.suggester?.takeIf { state.value.policy.suggestionsAllowed }
+        val words = suggester?.suggest(wordBefore(target)).orEmpty()
+        mutableState.update { it.copy(suggestions = words) }
+    }
+
+    /** Runs before [separator] is typed: autocorrects and learns the word that just ended. */
+    private fun finishWord(target: EditorPort, separator: String) {
+        val suggester = config.suggester?.takeIf { state.value.policy.suggestionsAllowed } ?: return
+        val word = wordBefore(target)
+        if (word.isEmpty()) return
+        val fixed = if (config.autocorrect && separator.isNotEmpty()) suggester.correction(word) else null
+        if (fixed != null) {
+            target.deleteAround(word.length, 0)
+            target.commitText(fixed)
+            // Backspace after the separator restores what was typed.
+            undo = (word + separator) to (fixed + separator)
+        } else {
+            learn(word)
+        }
+    }
+
+    private fun learn(word: String) {
+        if (state.value.policy.learningAllowed && word.length in 2..30) config.onWord(word)
     }
 
     override fun insert(text: String) {
@@ -127,5 +177,7 @@ class DefaultKeyboardEngine(private val clock: () -> Long) : KeyboardEngine {
 
     private companion object {
         const val DOUBLE_TAP_MS = 350L
+        const val SEPARATORS = " .,!?;:"
+        const val WORD_MARKS = "'ʼʻ‘’"
     }
 }

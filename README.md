@@ -17,3 +17,7 @@ JDK 17+ va Android SDK kerak.
 - [Arxitektura](docs/ARCHITECTURE.md)
 - [Ma’lumotlar bazasi](docs/DATABASE.md)
 - [Development reja](docs/DEVELOPMENT_PLAN.md)
+
+## Third-party data
+
+See `data/src/main/assets/dict/NOTICE.txt`.

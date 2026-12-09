@@ -41,6 +41,7 @@ import uz.ozkey.app.appearance.AppearanceActivity
 import uz.ozkey.app.editor.LayoutEditorActivity
 import uz.ozkey.app.tools.ToolsActivity
 import uz.ozkey.core.design.OzkeyTheme
+import uz.ozkey.core.model.DictionaryRepository
 import uz.ozkey.core.model.KeyboardSettings
 import uz.ozkey.core.model.SettingsRepository
 import uz.ozkey.core.model.TabMode
@@ -86,6 +87,23 @@ class MainActivity : ComponentActivity() {
                         }
                         Button(onClick = { startActivity(Intent(this@MainActivity, ToolsActivity::class.java)) }) {
                             Text(stringResource(R.string.tools))
+                        }
+                        Text(stringResource(R.string.typing_language))
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            DictionaryRepository.LANGUAGES.forEach { language ->
+                                FilterChip(
+                                    selected = settings.activeLanguage == language,
+                                    onClick = { scope.launch { repository.update { it.copy(activeLanguage = language) } } },
+                                    label = { Text(language.uppercase()) },
+                                )
+                            }
+                        }
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            Text(stringResource(R.string.autocorrect), Modifier.weight(1f))
+                            Switch(
+                                checked = settings.autocorrect,
+                                onCheckedChange = { on -> scope.launch { repository.update { it.copy(autocorrect = on) } } },
+                            )
                         }
                         Text(stringResource(R.string.tab_mode))
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

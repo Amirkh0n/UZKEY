@@ -35,6 +35,14 @@ sealed interface KeyAction {
     data class OpenPanel(val panel: Panel) : KeyAction
 
     @Serializable
+    @SerialName("language")
+    data object NextLanguage : KeyAction
+
+    @Serializable
+    @SerialName("suggestion")
+    data class AcceptSuggestion(val word: String) : KeyAction
+
+    @Serializable
     @SerialName("backspace")
     data object Backspace : KeyAction
 

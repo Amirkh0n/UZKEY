@@ -8,6 +8,7 @@ import uz.ozkey.core.model.TabMode
 import uz.ozkey.keyboard.engine.DefaultKeyboardEngine
 import uz.ozkey.keyboard.engine.EditorPort
 import uz.ozkey.keyboard.engine.InputPolicy
+import uz.ozkey.keyboard.engine.Suggester
 import uz.ozkey.keyboard.engine.TypingConfig
 
 class DefaultKeyboardEngineTest {
@@ -108,5 +109,14 @@ class DefaultKeyboardEngineTest {
         engine.onStartInput(InputPolicy.RESTRICTED.copy(rawTerminal = true), editor)
         engine.insert("ls\nrm x"); engine.insert("ls")
         assertEquals(listOf("text:ls"), log)
+    }
+
+    @Test
+    fun `autocorrect replaces on space and backspace restores`() {
+        engine.onStartInput(InputPolicy.RESTRICTED.copy(suggestionsAllowed = true), editor)
+        engine.config = TypingConfig(suggester = Suggester(listOf("the"), emptyMap(), true), autocorrect = true)
+        before = "teh"; type(" ")
+        before = "the "; engine.dispatch(KeyAction.Backspace)
+        assertEquals(listOf("cut:3,0", "text:the", "text: ", "cut:4,0", "text:teh "), log)
     }
 }

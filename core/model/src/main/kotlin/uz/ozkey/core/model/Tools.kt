@@ -51,3 +51,18 @@ interface ClipboardRepository {
     /** Removes everything, favorites included. */
     suspend fun clear()
 }
+
+data class PersonalWord(val id: Long, val word: String, val language: String, val frequency: Int)
+
+interface DictionaryRepository {
+    /** Words of a bundled language, most frequent first. */
+    suspend fun words(language: String): List<String>
+    fun personal(language: String): Flow<List<PersonalWord>>
+    suspend fun learn(word: String, language: String)
+    suspend fun delete(id: Long)
+    suspend fun clear()
+
+    companion object {
+        val LANGUAGES = listOf("uz", "en", "ru")
+    }
+}

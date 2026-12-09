@@ -8,7 +8,7 @@ Sprint tartibi: kod → test → CI → hisobot → egasining tasdig‘i.
 - [x] 3 layout editor, import/export, `:data`, DB v2 (0.3.0). Qator qo‘shish UI’da yo‘q
 - [x] 4 mavzular, o‘lcham, kenglik/joylashuv, shrift, tovush (0.4.0). Animatsiya yo‘q
 - [x] 5 profillar, snippet (trigger+TAB), auto pairing, clipboard (0.5.0). Profil mavzusi/layouti yo‘q
-- [ ] 6 lug‘at, suggestion, autocorrect (`dictionary.db`)
+- [x] 6 uz/en/ru, suggestion, autocorrect (en/ru), shaxsiy lug‘at (0.6.0). Lug‘at matn asset (db emas). Uz katta lug‘at GPL-3.0 — egasi qarori kutilmoqda
 - [ ] 7 emoji, bir qo‘l, swipe, app profillari
 - [ ] 8 QA, reliz
 

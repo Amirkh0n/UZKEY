@@ -112,3 +112,31 @@ interface ClipboardDao {
     @Query("DELETE FROM clipboard_items")
     suspend fun clear()
 }
+
+@Dao
+interface UserWordDao {
+    @Query("SELECT * FROM user_dictionary WHERE language_tag = :language ORDER BY frequency DESC, word LIMIT 2000")
+    fun observe(language: String): Flow<List<UserWordEntity>>
+
+    @Query(
+        "UPDATE user_dictionary SET frequency = frequency + 1, updated_at = :now " +
+            "WHERE normalized = :normalized AND language_tag = :language",
+    )
+    suspend fun bump(normalized: String, language: String, now: Long): Int
+
+    @Insert
+    suspend fun insert(word: UserWordEntity)
+
+    @Transaction
+    suspend fun learn(word: String, normalized: String, language: String, now: Long) {
+        if (bump(normalized, language, now) == 0) {
+            insert(UserWordEntity(word = word, normalized = normalized, languageTag = language, frequency = 1, updatedAt = now))
+        }
+    }
+
+    @Query("DELETE FROM user_dictionary WHERE id = :id")
+    suspend fun delete(id: Long)
+
+    @Query("DELETE FROM user_dictionary")
+    suspend fun clear()
+}

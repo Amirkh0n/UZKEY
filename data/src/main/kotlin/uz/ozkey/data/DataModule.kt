@@ -10,6 +10,7 @@ import javax.inject.Singleton
 import kotlinx.serialization.json.Json
 import uz.ozkey.core.database.OzkeyDatabase
 import uz.ozkey.core.model.ClipboardRepository
+import uz.ozkey.core.model.DictionaryRepository
 import uz.ozkey.core.model.KeyboardLayout
 import uz.ozkey.core.model.ProfileRepository
 import uz.ozkey.core.model.SnippetRepository
@@ -30,7 +31,7 @@ object DataModule {
             .map { name -> context.assets.open("layouts/$name.json").bufferedReader().use { it.readText() } }
             .map { Json.decodeFromString<KeyboardLayout>(it) }
             .associateBy { it.layer }
-        return RoomLayoutRepository(database.layoutDao(), builtin)
+        return RoomLayoutRepository(database.layoutDao(), builtin, Json.decodeFromString(context.asset("layouts/letters_ru.json")))
     }
 
     @Provides
@@ -50,6 +51,11 @@ object DataModule {
     @Provides
     @Singleton
     fun provideClipboardRepository(database: OzkeyDatabase): ClipboardRepository = RoomClipboardRepository(database)
+
+    @Provides
+    @Singleton
+    fun provideDictionaryRepository(@ApplicationContext context: Context, database: OzkeyDatabase): DictionaryRepository =
+        RoomDictionaryRepository(database.userWordDao()) { language -> context.asset("dict/$language.txt") }
 
     private fun Context.asset(name: String) = assets.open(name).bufferedReader().use { it.readText() }
 }

@@ -127,7 +127,7 @@ private fun Preview(state: EditorState, viewModel: LayoutEditorViewModel) {
     }
 }
 
-private enum class ActionType { TEXT, KEY, MODIFIER, LAYER, BACKSPACE, ENTER, PANEL }
+private enum class ActionType { TEXT, KEY, MODIFIER, LAYER, BACKSPACE, ENTER, PANEL, LANGUAGE }
 
 private fun KeyAction.type() = when (this) {
     is KeyAction.CommitText -> ActionType.TEXT
@@ -137,6 +137,8 @@ private fun KeyAction.type() = when (this) {
     KeyAction.Backspace -> ActionType.BACKSPACE
     KeyAction.Enter -> ActionType.ENTER
     is KeyAction.OpenPanel -> ActionType.PANEL
+    KeyAction.NextLanguage -> ActionType.LANGUAGE
+    is KeyAction.AcceptSuggestion -> ActionType.TEXT
 }
 
 private fun defaultAction(type: ActionType, label: String): KeyAction = when (type) {
@@ -147,6 +149,7 @@ private fun defaultAction(type: ActionType, label: String): KeyAction = when (ty
     ActionType.BACKSPACE -> KeyAction.Backspace
     ActionType.ENTER -> KeyAction.Enter
     ActionType.PANEL -> KeyAction.OpenPanel(Panel.SNIPPETS)
+    ActionType.LANGUAGE -> KeyAction.NextLanguage
 }
 
 @Composable

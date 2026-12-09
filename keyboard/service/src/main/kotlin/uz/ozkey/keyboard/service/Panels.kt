@@ -58,3 +58,7 @@ internal fun panelView(
         addView(list)
     }
 }
+
+/** While a word is being typed, its completions take the place of the profile row. */
+internal fun suggestionKeys(words: List<String>): List<KeyConfig> =
+    words.mapIndexed { i, word -> KeyConfig("w$i", word, KeyAction.AcceptSuggestion(word)) }

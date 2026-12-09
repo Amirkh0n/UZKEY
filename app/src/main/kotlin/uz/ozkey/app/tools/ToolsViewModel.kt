@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import uz.ozkey.core.model.ClipboardRepository
 import uz.ozkey.core.model.CodeSnippet
+import uz.ozkey.core.model.DictionaryRepository
 import uz.ozkey.core.model.Profile
 import uz.ozkey.core.model.ProfileRepository
 import uz.ozkey.core.model.SettingsRepository
@@ -23,11 +24,16 @@ class ToolsViewModel @Inject constructor(
     private val profileRepository: ProfileRepository,
     private val clipboard: ClipboardRepository,
     private val settings: SettingsRepository,
+    private val dictionary: DictionaryRepository,
 ) : ViewModel() {
     val query = MutableStateFlow("")
     val snippets = query.flatMapLatest(snippetRepository::search)
     val profiles = profileRepository.profiles
     val clipboardHistory = settings.settings.map { it.clipboardHistory }
+
+    val words = settings.settings.flatMapLatest { dictionary.personal(it.activeLanguage) }
+    fun deleteWord(id: Long) = launch { dictionary.delete(id) }
+    fun clearWords() = launch { dictionary.clear() }
 
     fun save(snippet: CodeSnippet) = launch { snippetRepository.save(snippet) }
     fun delete(snippet: CodeSnippet) = launch { snippetRepository.delete(snippet.id) }

@@ -17,6 +17,7 @@ import uz.ozkey.core.model.LayoutValidator
 class RoomLayoutRepository(
     private val dao: LayoutDao,
     override val builtin: Map<LayerId, KeyboardLayout>,
+    override val russian: KeyboardLayout,
 ) : LayoutRepository {
 
     override val layouts = combine(dao.observeCustomLayouts(), dao.observeKeys()) { stored, keys ->

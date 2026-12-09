@@ -61,12 +61,15 @@ class KeyboardView(
         set(value) { field = value; cancelTouches(); requestLayout(); layoutCells(); invalidate() }
 
     private fun profileHeight() =
-        if (profileRow != null && state.policy.developerModeAllowed) TOOLBAR_DP * density else 0f
+        if (profileRow != null && state.policy.developerModeAllowed && !state.policy.rawTerminal ||
+            profileRow != null && state.policy.rawTerminal) TOOLBAR_DP * density else 0f
 
     var state = KeyboardState()
         set(value) {
             val relayout = value.layer != field.layer || showsToolbar(value) != showsToolbar(field)
+            val reword = value.suggestions != field.suggestions
             field = value
+            if (reword && !relayout) layoutCells()
             if (relayout) {
                 cancelTouches()
                 requestLayout()
@@ -116,7 +119,10 @@ class KeyboardView(
             }
         }
         val extra = profileHeight()
-        if (extra > 0) profileRow?.let { addRow(it, 0f, extra, 0f) }
+        if (extra > 0) {
+            val row = if (state.suggestions.isEmpty()) profileRow else suggestionKeys(state.suggestions)
+            row?.takeIf { it.isNotEmpty() }?.let { addRow(it, 0f, extra, 0f) }
+        }
         val toolbar = extra + toolbarHeight()
         if (toolbarHeight() > 0) {
             layouts[LayerId.DEVELOPER]?.rows?.firstOrNull()?.let { addRow(it.keys, extra, toolbarHeight(), 0f) }

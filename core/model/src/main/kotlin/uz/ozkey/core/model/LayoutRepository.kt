@@ -5,6 +5,9 @@ import kotlinx.coroutines.flow.Flow
 interface LayoutRepository {
     val builtin: Map<LayerId, KeyboardLayout>
 
+    /** Cyrillic letters layer used while the language is Russian. Not editable yet. */
+    val russian: KeyboardLayout
+
     /** Built-in layouts with the user's saved layouts laid over them. */
     val layouts: Flow<Map<LayerId, KeyboardLayout>>
 

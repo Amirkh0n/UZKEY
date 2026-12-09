@@ -56,4 +56,8 @@
     <string name="favorite">Sevimli</string>
     <string name="add">Qöşiş</string>
     <string name="category">Kategoriya</string>
+    <string name="typing_language">Yoziş tili</string>
+    <string name="autocorrect">Avto-tuzatiş (EN, RU)</string>
+    <string name="personal_words">Şaxsiy lug‘at: %1$d</string>
+    <string name="show">Körsatiş</string>
 </resources>

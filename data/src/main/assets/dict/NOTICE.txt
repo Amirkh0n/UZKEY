@@ -1,0 +1,4 @@
+en.txt, ru.txt: derived from wordfreq 3.1.1 by Robyn Speer (https://github.com/rspeer/wordfreq),
+word frequency data under CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/).
+Filtered to alphabetic words and truncated. These two files remain under CC BY-SA 4.0.
+uz.txt: written for ÖZKEY, under the project's MIT license.

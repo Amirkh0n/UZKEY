@@ -59,6 +59,7 @@ class ToolsActivity : ComponentActivity() {
                     ) {
                         Clipboard()
                         Profiles()
+                        Dictionary()
                         Snippets()
                     }
                 }
@@ -99,6 +100,25 @@ class ToolsActivity : ComponentActivity() {
                 words = ""
             },
         ) { Text(stringResource(R.string.add)) }
+    }
+
+    @Composable
+    private fun Dictionary() {
+        val words by viewModel.words.collectAsState(emptyList())
+        var expanded by remember { mutableStateOf(false) }
+        Text(stringResource(R.string.personal_words, words.size), style = MaterialTheme.typography.titleLarge)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedButton(onClick = { expanded = !expanded }) { Text(stringResource(R.string.show)) }
+            OutlinedButton(onClick = { viewModel.clearWords() }) { Text(stringResource(R.string.clear_history)) }
+        }
+        if (expanded) {
+            words.take(200).forEach { word ->
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text("${word.word}  ×${word.frequency}", Modifier.weight(1f))
+                    TextButton(onClick = { viewModel.deleteWord(word.id) }) { Text("✕") }
+                }
+            }
+        }
     }
 
     @Composable

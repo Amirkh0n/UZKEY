@@ -20,7 +20,12 @@ fun policyFor(inputType: Int, imeOptions: Int): InputPolicy {
     }
     if (password) return InputPolicy.RESTRICTED
     return InputPolicy(
-        suggestionsAllowed = inputType and InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS == 0,
+        // Only ordinary text: no corrections in addresses, numbers or phone fields.
+        suggestionsAllowed = inputType and InputType.TYPE_MASK_CLASS == InputType.TYPE_CLASS_TEXT &&
+            inputType and InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS == 0 &&
+            variation != InputType.TYPE_TEXT_VARIATION_URI &&
+            variation != InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS &&
+            variation != InputType.TYPE_TEXT_VARIATION_WEB_EMAIL_ADDRESS,
         learningAllowed = imeOptions and EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING == 0,
         clipboardHistoryAllowed = true,
         developerModeAllowed = true,
