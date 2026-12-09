@@ -8,6 +8,9 @@ interface LayoutRepository {
     /** Cyrillic letters layer used while the language is Russian. Not editable yet. */
     val russian: KeyboardLayout
 
+    /** Plain Latin letters layer used while the language is English (no Uzbek letters). */
+    val english: KeyboardLayout
+
     /** Built-in layouts with the user's saved layouts laid over them. */
     val layouts: Flow<Map<LayerId, KeyboardLayout>>
 

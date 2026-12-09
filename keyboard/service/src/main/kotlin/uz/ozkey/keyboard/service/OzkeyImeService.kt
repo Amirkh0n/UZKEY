@@ -120,7 +120,11 @@ class OzkeyImeService : InputMethodService() {
 
     private fun shownLayouts(): Map<LayerId, KeyboardLayout> {
         val base = layouts ?: layoutRepository.builtin
-        return if (settings.activeLanguage == "ru") base + (LayerId.LETTERS to layoutRepository.russian) else base
+        return when (settings.activeLanguage) {
+            "ru" -> base + (LayerId.LETTERS to layoutRepository.russian)
+            "en" -> base + (LayerId.LETTERS to layoutRepository.english)
+            else -> base
+        }
     }
 
     private fun loadSuggester() {

@@ -18,6 +18,7 @@ class RoomLayoutRepository(
     private val dao: LayoutDao,
     override val builtin: Map<LayerId, KeyboardLayout>,
     override val russian: KeyboardLayout,
+    override val english: KeyboardLayout,
 ) : LayoutRepository {
 
     override val layouts = combine(dao.observeCustomLayouts(), dao.observeKeys()) { stored, keys ->

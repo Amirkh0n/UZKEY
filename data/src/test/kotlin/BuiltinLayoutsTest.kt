@@ -22,6 +22,14 @@ class BuiltinLayoutsTest {
     }
 
     @Test
+    fun `english layout has no uzbek letters`() {
+        val typed = layouts.single { it.id == "letters_en" }.rows.flatMap { it.keys }
+            .flatMap { listOfNotNull(it.action, it.longPressAction) }.mapNotNull { (it as? KeyAction.CommitText)?.text }
+        assertTrue(typed.containsAll("abcdefghijklmnopqrstuvwxyz".map { it.toString() }))
+        assertTrue(typed.none { it in listOf("ö", "ğ", "ş", "ç", "ʼ") })
+    }
+
+    @Test
     fun `russian layout covers the cyrillic alphabet`() {
         val keys = layouts.single { it.id == "letters_ru" }.rows.flatMap { it.keys }
         val typed = keys.flatMap { listOfNotNull(it.action, it.longPressAction) }

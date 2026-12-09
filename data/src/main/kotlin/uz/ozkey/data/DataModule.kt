@@ -32,7 +32,8 @@ object DataModule {
             .map { name -> context.assets.open("layouts/$name.json").bufferedReader().use { it.readText() } }
             .map { Json.decodeFromString<KeyboardLayout>(it) }
             .associateBy { it.layer }
-        return RoomLayoutRepository(database.layoutDao(), builtin, Json.decodeFromString(context.asset("layouts/letters_ru.json")))
+        return RoomLayoutRepository(database.layoutDao(), builtin, Json.decodeFromString(context.asset("layouts/letters_ru.json")),
+            Json.decodeFromString(context.asset("layouts/letters_en.json")))
     }
 
     @Provides
