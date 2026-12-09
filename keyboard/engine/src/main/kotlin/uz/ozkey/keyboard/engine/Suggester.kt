@@ -12,6 +12,18 @@ class Suggester(words: List<String>, private val personal: Map<String, Int>, val
     private val byWord: Map<String, Entry>
     private val letters: List<Char>
 
+    /** Words the user typed, with counts; updated while typing so new habits show up at once. */
+    private val own = HashMap<String, Int>(personal)
+    private val ownKeys = HashMap<String, String>()
+
+    /** Counts a finished word. Only words typed at least twice are suggested. */
+    fun record(word: String) {
+        val w = clean(word)
+        if (w.length < 2 || w.any { it.isDigit() }) return
+        own.merge(w, 1, Int::plus)
+        ownKeys.getOrPut(w) { key(w) }
+    }
+
     init {
         // A word typed at least twice is treated as known and ranked first.
         val own = personal.filterValues { it >= 2 }.entries.sortedByDescending { it.value }.map { it.key }
@@ -33,11 +45,13 @@ class Suggester(words: List<String>, private val personal: Map<String, Int>, val
         var index = entries.binarySearch { it.key.compareTo(prefix) }
         if (index < 0) index = -index - 1
         while (index > 0 && entries[index - 1].key == prefix) index--
+        val mine = own.entries.filter { it.value >= 2 }.filter { (w, _) -> ownKeys.getOrPut(w) { key(w) }.startsWith(prefix) }
+            .sortedByDescending { it.value }.map { it.key }
         val found = mutableListOf<Entry>()
         while (index < entries.size && entries[index].key.startsWith(prefix)) found += entries[index++]
         val exact = clean(typed)
-        return found.sortedBy { it.rank }.map { it.word }.filter { clean(it) != exact }
-            .take(limit).map { matchCase(it, typed) }
+        return (mine + found.sortedBy { it.rank }.map { it.word }).distinctBy { clean(it) }
+            .filter { clean(it) != exact }.take(limit).map { matchCase(it, typed) }
     }
 
     /** The most frequent word one edit away from an unknown [typed] word, or null. */

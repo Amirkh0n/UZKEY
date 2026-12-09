@@ -35,6 +35,14 @@ class DefaultKeyboardEngineTest {
     private val tab = KeyAction.SendKey(SpecialKey.TAB)
 
     @Test
+    fun `words typed twice are suggested`() {
+        val suggester = Suggester(emptyList(), emptyMap(), false)
+        suggester.record("salomat"); assertEquals(emptyList<String>(), suggester.suggest("sal"))
+        suggester.record("Salomat"); suggester.record("saloon"); suggester.record("saloon"); suggester.record("saloon")
+        assertEquals(listOf("saloon", "salomat"), suggester.suggest("sal"))
+    }
+
+    @Test
     fun `shift latches at the start of a sentence`() {
         val policy = InputPolicy.RESTRICTED.copy(capSentences = true)
         engine.config = TypingConfig(autoCapitalize = true)

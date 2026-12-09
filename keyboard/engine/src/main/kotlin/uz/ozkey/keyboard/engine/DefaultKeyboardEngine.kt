@@ -154,7 +154,10 @@ class DefaultKeyboardEngine(private val clock: () -> Long) : KeyboardEngine {
     }
 
     private fun learn(word: String) {
-        if (state.value.policy.learningAllowed && word.length in 2..30) config.onWord(word)
+        if (state.value.policy.learningAllowed && word.length in 2..30) {
+            config.suggester?.record(word)
+            config.onWord(word)
+        }
     }
 
     override fun insert(text: String) {

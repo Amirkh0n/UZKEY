@@ -39,6 +39,8 @@ class KeyboardView(
     private class Cell(val key: KeyConfig, val bounds: RectF)
     private class Touch(val cell: Cell, var consumed: Boolean = false, var timer: Runnable? = null) {
         var anchorX = 0f
+        var anchorY = 0f
+        var axis = 0 // 0 undecided, 1 horizontal, 2 vertical
         var trace: MutableList<Point>? = null
         var swiping = false
     }
@@ -229,6 +231,7 @@ class KeyboardView(
                 val cell = cells.firstOrNull { it.bounds.contains(x, y) && it.key.enabled } ?: return true
                 val touch = Touch(cell)
                 touch.anchorX = x
+                touch.anchorY = y
                 if (onSwipe != null && cell.letter() != null && event.pointerCount == 1) {
                     touch.trace = mutableListOf(Point(x, y))
                 }
@@ -249,16 +252,44 @@ class KeyboardView(
     private fun Cell.letter() = (key.action as? KeyAction.CommitText)?.text?.singleOrNull()?.takeIf(Char::isLetter)
 
     private fun move(touch: Touch, x: Float, y: Float) {
-        // Sliding along the space bar moves the cursor.
-        if ((touch.cell.key.action as? KeyAction.CommitText)?.text == " ") {
-            val step = 14 * density
-            while (kotlin.math.abs(x - touch.anchorX) >= step) {
-                val right = x > touch.anchorX
-                touch.anchorX += if (right) step else -step
+        val key = touch.cell.key
+        val isSpace = (key.action as? KeyAction.CommitText)?.text == " "
+        if (isSpace) {
+            // One long slide along the space bar switches the language.
+            if (!touch.consumed && kotlin.math.abs(x - touch.anchorX) >= LANGUAGE_SLIDE_DP * density) {
                 touch.consumed = true
-                onKey(KeyAction.SendKey(if (right) SpecialKey.RIGHT else SpecialKey.LEFT))
+                onKey(KeyAction.NextLanguage)
             }
             return
+        }
+        // Sliding over the keys moves the cursor, unless swipe typing owns letter keys.
+        if (touch.trace == null && key.action != KeyAction.Backspace && !touch.consumed || touch.axis != 0) {
+            val dx = x - touch.anchorX
+            val dy = y - touch.anchorY
+            if (touch.axis == 0 && maxOf(kotlin.math.abs(dx), kotlin.math.abs(dy)) >= CURSOR_START_DP * density) {
+                touch.axis = if (kotlin.math.abs(dx) >= kotlin.math.abs(dy)) 1 else 2
+                touch.timer?.let(::removeCallbacks)
+                touch.consumed = true
+            }
+            when (touch.axis) {
+                1 -> {
+                    val step = CURSOR_STEP_X_DP * density
+                    while (kotlin.math.abs(x - touch.anchorX) >= step) {
+                        val right = x > touch.anchorX
+                        touch.anchorX += if (right) step else -step
+                        onKey(KeyAction.SendKey(if (right) SpecialKey.RIGHT else SpecialKey.LEFT))
+                    }
+                }
+                2 -> {
+                    val step = CURSOR_STEP_Y_DP * density
+                    while (kotlin.math.abs(y - touch.anchorY) >= step) {
+                        val down = y > touch.anchorY
+                        touch.anchorY += if (down) step else -step
+                        onKey(KeyAction.SendKey(if (down) SpecialKey.DOWN else SpecialKey.UP))
+                    }
+                }
+            }
+            if (touch.axis != 0) return
         }
         val trace = touch.trace ?: return
         trace += Point(x, y)
@@ -323,6 +354,10 @@ class KeyboardView(
         const val TOOLBAR_DP = 40
         private const val LONG_PRESS_MS = 400L
         private const val REPEAT_MS = 60L
+        private const val LANGUAGE_SLIDE_DP = 60
+        private const val CURSOR_START_DP = 22
+        private const val CURSOR_STEP_X_DP = 16
+        private const val CURSOR_STEP_Y_DP = 30
         private val FN_LABELS = mapOf(
             SpecialKey.HOME to "HOME",
             SpecialKey.END to "END",
