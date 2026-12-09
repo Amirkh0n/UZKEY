@@ -62,4 +62,5 @@
     <string name="show">Körsatiş</string>
     <string name="swipe_typing">Swipe yoziş (sinov)</string>
     <string name="app_profiles">Ilovaga qarab profil (☰ da uzoq bosib belgilang)</string>
+    <string name="about">ÖZKEY. Internetsiz işlaydi, yozganlaringiz telefonda qoladi.\nEN/RU söz çastotalari: wordfreq (Robyn Speer), CC BY-SA 4.0.</string>
 </resources>

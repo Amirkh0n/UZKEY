@@ -137,6 +137,7 @@ class MainActivity : ComponentActivity() {
                             modifier = Modifier.fillMaxWidth(),
                             minLines = 3,
                         )
+                        Text(stringResource(R.string.about), style = MaterialTheme.typography.bodySmall)
                     }
                 }
             }

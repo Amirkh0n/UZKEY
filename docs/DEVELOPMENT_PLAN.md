@@ -10,7 +10,7 @@ Sprint tartibi: kod → test → CI → hisobot → egasining tasdig‘i.
 - [x] 5 profillar, snippet (trigger+TAB), auto pairing, clipboard (0.5.0). Profil mavzusi/layouti yo‘q
 - [x] 6 uz/en/ru, suggestion, autocorrect (en/ru), shaxsiy lug‘at (0.6.0). Lug‘at matn asset (db emas). Uz katta lug‘at GPL-3.0 — egasi qarori kutilmoqda
 - [x] 7 emoji (qidiruvsiz), bir qo‘l, swipe (sinov), space-kursor, app profillari (0.8.0)
-- [ ] 8 QA, reliz
+- [~] 8 release smoke test, AAB, hujjatlar (0.9.0). 1.0.0 uchun: imzo kaliti, A13 QA, TalkBack, Direct Boot, uz lug‘at qarori
 
 Qarorlar: appId `uz.ozkey.app`; ÖĞŞÇ alohida tugma (long press keyin); global sozlama DataStore’da, profilga xosi Room’da.
 

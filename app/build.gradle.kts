@@ -17,12 +17,29 @@ android {
         minSdk = 26
         targetSdk = 36
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        versionCode = 8
-        versionName = "0.8.0"
+        versionCode = 9
+        versionName = "0.9.0"
+    }
+
+    // The release key is never in the repository: it comes from the environment.
+    val keystore = providers.environmentVariable("OZKEY_KEYSTORE").orNull
+    signingConfigs {
+        if (keystore != null) {
+            create("release") {
+                storeFile = file(keystore)
+                storePassword = providers.environmentVariable("OZKEY_STORE_PASSWORD").get()
+                keyAlias = providers.environmentVariable("OZKEY_KEY_ALIAS").get()
+                keyPassword = providers.environmentVariable("OZKEY_KEY_PASSWORD").get()
+            }
+        }
     }
 
     buildTypes {
         release {
+            // CI smoke test only: lets the minified build be installed on an emulator.
+            val smoke = providers.gradleProperty("smokeSign").isPresent
+            signingConfig = signingConfigs.findByName("release")
+                ?: signingConfigs.getByName("debug").takeIf { smoke }
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
