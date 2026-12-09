@@ -30,7 +30,10 @@ data class KeyboardTheme(
         val GRAPHITE = theme("#121416", "#121416", "#2A2E33", "#E3E5E8", "#7FD1C1", "#00897B", "#4DB6AC", "#00000000")
         val LIGHT = theme("#E1E4E8", "#E1E4E8", "#FFFFFF", "#191C1E", "#00695A", "#00897B", "#4DB6AC", "#00000000")
 
+        val OZKEY = theme("#0B0B14", "#0B0B14", "#1E1E2A", "#F1F1F7", "#B794F6", "#3A3A52", "#7C3AED", "#33FFFFFF")
+
         val BUILTIN: Map<String, KeyboardTheme> = mapOf(
+            "ozkey" to OZKEY,
             "graphite" to GRAPHITE,
             "light" to LIGHT,
             "oled" to theme("#000000", "#000000", "#101010", "#E0E0E0", "#7FD1C1", "#00695C", "#26806F", "#262626"),
@@ -39,7 +42,7 @@ data class KeyboardTheme(
         )
 
         fun resolve(id: String, custom: KeyboardTheme?, dark: Boolean): KeyboardTheme =
-            BUILTIN[id] ?: custom?.takeIf { id == CUSTOM && it.isValid } ?: if (dark) GRAPHITE else LIGHT
+            BUILTIN[id] ?: custom?.takeIf { id == CUSTOM && it.isValid } ?: if (dark) OZKEY else LIGHT
     }
 }
 

@@ -16,7 +16,8 @@ class BuiltinLayoutsTest {
 
     @Test
     fun `letters contain the whole latin alphabet and uzbek letters`() {
-        val typed = typedBy("letters")
+        val typed = typedBy("letters") + layouts.single { it.id == "letters" }.rows.flatMap { it.keys }
+            .mapNotNull { (it.longPressAction as? KeyAction.CommitText)?.text }
         assertTrue(typed.containsAll("abcdefghijklmnopqrstuvwxyzöğşçʼ".map { it.toString() }))
     }
 

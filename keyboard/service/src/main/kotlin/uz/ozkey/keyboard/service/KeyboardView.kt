@@ -162,6 +162,7 @@ class KeyboardView(
             val modifierState = modifier?.let(state::stateOf) ?: ModifierState.INACTIVE
             val fill = when {
                 modifierState == ModifierState.LOCKED -> theme.accent
+                cell.key.action is KeyAction.Enter && cell.key.id !in pressed -> theme.accent
                 modifierState != ModifierState.INACTIVE || cell.key.id in pressed -> theme.pressed
                 else -> theme.key
             }.argb()
@@ -187,7 +188,16 @@ class KeyboardView(
             val room = b.width() - gap * 2 - 4 * density
             val wanted = paint.measureText(label)
             if (wanted > room) paint.textSize *= room / wanted
-            canvas.drawText(label, b.centerX(), b.centerY() - (paint.ascent() + paint.descent()) / 2, paint)
+            val hint = (cell.key.longPressAction as? KeyAction.CommitText)?.text
+                ?.takeIf { cell.key.action is KeyAction.CommitText && label.length == 1 }
+            val shift = if (hint != null) -b.height() * 0.1f else 0f
+            canvas.drawText(label, b.centerX(), b.centerY() + shift - (paint.ascent() + paint.descent()) / 2, paint)
+            if (hint != null) {
+                paint.textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, style.fontSizeSp * 0.5f, resources.displayMetrics)
+                paint.color = theme.keyText.argb()
+                paint.alpha = 140
+                canvas.drawText(hint, b.centerX(), b.bottom - gap - 3 * density - paint.descent(), paint)
+            }
         }
     }
 

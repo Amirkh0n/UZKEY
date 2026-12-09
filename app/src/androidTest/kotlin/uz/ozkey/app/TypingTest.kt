@@ -60,7 +60,7 @@ class TypingTest {
 
             val metrics = instrumentation.targetContext.resources.displayMetrics
             val toolbar = 40 * metrics.density
-            val row = 220 * metrics.density / 4
+            val row = 200 * metrics.density / 4
             // The navigation bar inset, if any, lies below the rows, so measure from the top.
             // The profile row is above the developer row, so offsets below skip it.
             val top = area.bottom - area.height().toFloat() + toolbar
@@ -78,30 +78,32 @@ class TypingTest {
                 return value
             }
 
-            letters(0, 0.5f / 11) // q
-            letters(0, 10.5f / 11) // ö
+            // Rows have 10, 10, 11 units; row 1/2 keys are 1 unit wide, centred.
+            fun k(i: Int) = (i + 1f) / 11 // centre of the i-th unit key in a 10-key row
+            letters(0, k(0)) // q
+            letters(2, 9f / 11) // ö
             letters(2, 0.75f / 11) // shift
-            letters(1, 10.5f / 11) // Ş
+            letters(0, k(1)) // Ş
             toolbarKey(1) // TAB
             assertEquals("qöŞ\t", text())
 
             toolbarKey(2) // CTRL
-            letters(1, 0.5f / 11) // a: select all
+            letters(1, k(0)) // a: select all
             letters(2, 3.0f / 11) // x replaces the selection
             assertEquals("x", text())
 
-            letters(0, 0.5f / 11) // q -> "xq"
+            letters(0, k(0)) // q -> "xq"
             toolbarKey(4) // FN
             toolbarKey(5) // HOME
-            letters(0, 1.5f / 11) // w -> "wxq"
-            assertEquals("wxq", text())
+            letters(0, k(3)) // r -> "rxq"
+            assertEquals("rxq", text())
 
             toolbarKey(4) // FN
             toolbarKey(8) // END
             letters(2, 0.75f / 11) // shift
             toolbarKey(5) // SHIFT+LEFT selects "q"
-            letters(0, 2.5f / 11) // e replaces it
-            assertEquals("wxe", text())
+            letters(0, k(2)) // e replaces it
+            assertEquals("rxe", text())
         }
         shell("ime reset")
     }

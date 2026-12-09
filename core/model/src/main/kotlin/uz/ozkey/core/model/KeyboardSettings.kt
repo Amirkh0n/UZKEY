@@ -4,7 +4,7 @@ package uz.ozkey.core.model
 data class KeyboardSettings(
     val activeProfileId: Long? = null,
     val themeId: String = KeyboardTheme.SYSTEM,
-    val heightPortraitDp: Int = 220,
+    val heightPortraitDp: Int = 200,
     val heightLandscapeDp: Int = 170,
     val widthPercent: Int = 100,
     val widthLandscapePercent: Int = 100,
